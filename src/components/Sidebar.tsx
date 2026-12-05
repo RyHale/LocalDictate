@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import LocalDictateLogo from "./icons/LocalDictateLogo";
 import { useSettings } from "../hooks/useSettings";
+import { useModelAdvisorStore } from "../stores/modelAdvisorStore";
 import {
   GeneralSettings,
   AdvancedSettings,
@@ -102,6 +103,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { t } = useTranslation();
   const { settings } = useSettings();
+  const hasModelUpgrade = useModelAdvisorStore(
+    (state) =>
+      (state.result?.upgrades ?? []).filter(
+        (u) => !state.dismissedIds.includes(u.id),
+      ).length > 0,
+  );
 
   const availableSections = Object.entries(SECTIONS_CONFIG)
     .filter(([_, config]) => config.enabled(settings))
@@ -175,6 +182,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 {t(section.labelKey)}
               </p>
+              {section.id === "models" && hasModelUpgrade && (
+                <span
+                  aria-hidden="true"
+                  className="ms-auto h-1.5 w-1.5 shrink-0 rounded-full bg-logo-primary"
+                  style={{
+                    boxShadow:
+                      "0 0 6px color-mix(in oklch, var(--color-logo-primary) 75%, transparent)",
+                  }}
+                />
+              )}
             </button>
           );
         })}

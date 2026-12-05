@@ -18,6 +18,7 @@ import { Sidebar, SidebarSection, SECTIONS_CONFIG } from "./components/Sidebar";
 import { WhatsNewGate } from "./components/whats-new";
 import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
+import { useModelAdvisorStore } from "./stores/modelAdvisorStore";
 import { commands } from "@/bindings";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
 
@@ -45,6 +46,10 @@ function App() {
     (state) => state.refreshAudioDevices,
   );
   const hasCompletedPostOnboardingInit = useRef(false);
+  const hasNotifiedModelUpgrade = useRef(false);
+  const checkForUpgrades = useModelAdvisorStore(
+    (state) => state.checkForUpgrades,
+  );
 
   useEffect(() => {
     checkOnboardingStatus();
@@ -66,8 +71,22 @@ function App() {
         console.warn("Failed to initialize:", e);
       });
       refreshAudioDevices();
+      void checkForUpgrades().then((result) => {
+        if (!result || hasNotifiedModelUpgrade.current) return;
+        const visible = useModelAdvisorStore.getState().getVisibleUpgrades();
+        if (visible.length === 0) return;
+        hasNotifiedModelUpgrade.current = true;
+        const best = visible[0];
+        toast(t("settings.models.advisor.toastTitle", { name: best.name }), {
+          description: t(`settings.models.advisor.reasons.${best.reason}`),
+          action: {
+            label: t("settings.models.advisor.viewAction"),
+            onClick: () => setCurrentSection("models"),
+          },
+        });
+      });
     }
-  }, [onboardingStep, refreshAudioDevices]);
+  }, [onboardingStep, refreshAudioDevices, checkForUpgrades, t]);
 
   // Handle keyboard shortcuts for debug mode toggle
   useEffect(() => {

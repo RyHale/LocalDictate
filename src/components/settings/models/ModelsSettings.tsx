@@ -11,19 +11,25 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
 import {
   AudioLines,
+  CheckCircle2,
   ChevronDown,
+  Download,
   Globe,
   Languages,
   Link2,
   RefreshCw,
   Search,
   ShieldCheck,
+  Sparkles,
   Upload,
+  X,
 } from "lucide-react";
-import { commands } from "@/bindings";
+import { commands, type ModelUpgradeSuggestion } from "@/bindings";
 import type { ModelCardStatus } from "@/components/onboarding";
 import { ModelCard } from "@/components/onboarding";
 import { Button, Input } from "@/components/ui";
+import Badge from "@/components/ui/Badge";
+import { useModelAdvisorStore } from "@/stores/modelAdvisorStore";
 import { useModelStore } from "@/stores/modelStore";
 import {
   getLanguageLabel,
@@ -78,6 +84,55 @@ export const ModelsSettings: React.FC = () => {
     rescanLocalModels,
     loadModels,
   } = useModelStore();
+  const {
+    result: advisorResult,
+    checking: checkingUpgrades,
+    dismissedIds,
+    checkForUpgrades,
+    dismissUpgrade,
+  } = useModelAdvisorStore();
+
+  useEffect(() => {
+    if (
+      !advisorResult ||
+      (currentModel && advisorResult.current_model_id !== currentModel)
+    ) {
+      void checkForUpgrades();
+    }
+  }, [advisorResult, currentModel, checkForUpgrades]);
+
+  const visibleUpgrades = useMemo(
+    () =>
+      (advisorResult?.upgrades ?? []).filter(
+        (item) => !dismissedIds.includes(item.id),
+      ),
+    [advisorResult, dismissedIds],
+  );
+
+  const handleInstallUpgrade = async (upgrade: ModelUpgradeSuggestion) => {
+    if (upgrade.in_local_catalog) {
+      await handleModelDownload(upgrade.id);
+      return;
+    }
+    if (!upgrade.download_url) return;
+    setIsLinking(true);
+    try {
+      const result = await commands.linkTranscriptionModel(
+        upgrade.download_url,
+      );
+      if (result.status === "error") throw new Error(result.error);
+      await loadModels();
+      toast.success(t("settings.models.custom.linkSuccess"), {
+        description: result.data.name,
+      });
+    } catch (error) {
+      toast.error(t("settings.models.custom.linkError"), {
+        description: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setIsLinking(false);
+    }
+  };
 
   const loadSourceOverrides = useCallback(async () => {
     const result = await commands.getModelSourceOverrides();
@@ -360,6 +415,120 @@ export const ModelsSettings: React.FC = () => {
           {t("settings.models.description")}
         </p>
       </div>
+
+      {/* Model Advisor — checks bundled + upstream Handy catalog for Pareto upgrades */}
+      {currentModel && (
+        <section
+          className="rounded-[var(--radius-group)] border border-hairline bg-background-raised px-4 py-3.5"
+          style={{
+            boxShadow:
+              visibleUpgrades.length > 0
+                ? "0 0 0 1px color-mix(in oklch, var(--color-logo-primary) 35%, transparent), inset 0 1px 0 var(--color-rim), var(--shadow-card)"
+                : "inset 0 1px 0 var(--color-rim), var(--shadow-card)",
+            backdropFilter: "var(--surface-filter)",
+            WebkitBackdropFilter: "var(--surface-filter)",
+          }}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-3">
+              {visibleUpgrades.length > 0 ? (
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-logo-primary" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              )}
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold">
+                  {checkingUpgrades && !advisorResult
+                    ? t("settings.models.advisor.checking")
+                    : visibleUpgrades.length > 0
+                      ? t("settings.models.advisor.upgradeAvailableTitle")
+                      : t("settings.models.advisor.upToDateTitle", {
+                          name: advisorResult?.current_model_name || currentModel,
+                        })}
+                </h2>
+                <p className="mt-0.5 text-xs leading-5 text-text/60">
+                  {visibleUpgrades.length > 0
+                    ? t("settings.models.advisor.upgradeAvailableDescription")
+                    : advisorResult?.source === "remote"
+                      ? t("settings.models.advisor.upToDateRemote")
+                      : t("settings.models.advisor.upToDateBundled")}
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={checkingUpgrades}
+              onClick={() => void checkForUpgrades()}
+              className="shrink-0 gap-1.5"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${checkingUpgrades ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span>{t("settings.models.advisor.checkNow")}</span>
+            </Button>
+          </div>
+
+          {visibleUpgrades.length > 0 && (
+            <div className="mt-3 space-y-2 border-t border-hairline pt-3">
+              {visibleUpgrades.slice(0, 3).map((upgrade) => (
+                <div
+                  key={upgrade.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-hairline bg-background/55 px-3 py-2.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[13px] font-semibold text-text">
+                        {upgrade.name}
+                      </span>
+                      <Badge variant="primary">
+                        {t(`settings.models.advisor.reasons.${upgrade.reason}`)}
+                      </Badge>
+                      {upgrade.requires_app_update && (
+                        <Badge variant="secondary">
+                          {t("settings.models.advisor.requiresEngineUpdate")}
+                        </Badge>
+                      )}
+                    </div>
+                    {upgrade.description && (
+                      <p className="mt-0.5 text-xs text-text/60">
+                        {upgrade.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {!upgrade.requires_app_update &&
+                      (upgrade.in_local_catalog || upgrade.download_url) && (
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          disabled={isLinking}
+                          onClick={() => void handleInstallUpgrade(upgrade)}
+                          className="gap-1.5"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{t("settings.models.advisor.install")}</span>
+                        </Button>
+                      )}
+                    <button
+                      type="button"
+                      onClick={() => dismissUpgrade(upgrade.id)}
+                      title={t("settings.models.advisor.dismiss")}
+                      aria-label={t("settings.models.advisor.dismiss")}
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md text-text/45 transition-colors hover:bg-text/[0.06] hover:text-text cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <section
         className="rounded-[var(--radius-group)] border border-hairline bg-background-raised px-4 py-3.5"

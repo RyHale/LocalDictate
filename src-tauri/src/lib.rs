@@ -17,6 +17,7 @@ mod memory;
 mod overlay;
 mod paste_tx;
 pub mod portable;
+mod ready_ping;
 mod secure_input;
 mod settings;
 mod shortcut;
@@ -675,6 +676,8 @@ pub fn run(cli_args: CliArgs) {
             shortcut::suspend_all_bindings,
             shortcut::resume_all_bindings,
             shortcut::change_mute_while_recording_setting,
+            shortcut::change_recording_ready_ping_setting,
+            shortcut::preview_recording_ready_ping,
             shortcut::change_append_trailing_space_setting,
             shortcut::change_lazy_stream_close_setting,
             shortcut::change_vad_enabled_setting,
@@ -718,6 +721,7 @@ pub fn run(cli_args: CliArgs) {
             commands::initialize_shortcuts,
             commands::models::get_available_models,
             commands::models::get_model_info,
+            commands::models::check_model_catalog_updates,
             commands::models::download_model,
             commands::models::delete_model,
             commands::models::cancel_download,

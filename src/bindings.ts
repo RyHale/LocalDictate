@@ -367,6 +367,22 @@ async changeMuteWhileRecordingSetting(enabled: boolean) : Promise<Result<null, s
     else return { status: "error", error: e  as any };
 }
 },
+async changeRecordingReadyPingSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_recording_ready_ping_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async previewRecordingReadyPing() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("preview_recording_ready_ping") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeAppendTrailingSpaceSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_append_trailing_space_setting", { enabled }) };
@@ -707,6 +723,20 @@ async getModelInfo(modelId: string) : Promise<Result<ModelInfo | null, string>> 
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Compare the active model against both the bundled catalog and (when online)
+ * the live upstream Handy model catalog, surfacing any model that is strictly
+ * faster at the same/better accuracy, strictly more accurate at the same/better
+ * speed, or a newer revision of the active model.
+ */
+async checkModelCatalogUpdates() : Promise<Result<ModelCatalogCheckResult, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("check_model_catalog_updates") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async downloadModel(modelId: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("download_model", { modelId }) };
@@ -1039,7 +1069,7 @@ whats_new_last_seen_version?: string; selected_model?: string; onboarding_comple
  * Which input channel to use on the selected microphone device.
  * None means "average all channels" (original behavior).
  */
-selected_channel?: number | null; clamshell_microphone?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; post_process_cli_executable?: string; post_process_cli_arguments?: string; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; theme_accent?: ThemeAccent; surface_style?: SurfaceStyle; overlay_visualizer?: OverlayVisualizer; ui_font_size?: UiFontSize; widget_animation?: WidgetAnimation;
+selected_channel?: number | null; clamshell_microphone?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; post_process_cli_executable?: string; post_process_cli_arguments?: string; mute_while_recording?: boolean; recording_ready_ping?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; theme_accent?: ThemeAccent; surface_style?: SurfaceStyle; overlay_visualizer?: OverlayVisualizer; ui_font_size?: UiFontSize; widget_animation?: WidgetAnimation;
 /**
  * Selected visual/preset pack. Underlying appearance and post-processing
  * settings remain independently editable after applying it.
@@ -1103,6 +1133,9 @@ key_down: number; key_up: number; flags_changed: number; mouse: number; duration
 export type KeyboardImplementation = "tauri" | "handy_keys"
 export type LLMPrompt = { id: string; name: string; prompt: string }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
+export type ModelUpgradeReason = "faster" | "more_accurate" | "faster_and_more_accurate" | "newer_revision"
+export type ModelUpgradeSuggestion = { id: string; name: string; description: string; reason: ModelUpgradeReason; supports_streaming: boolean; accuracy_score: number; speed_score: number; in_local_catalog: boolean; requires_app_update: boolean; download_url: string | null }
+export type ModelCatalogCheckResult = { source: string; checked_at_ms: number; current_model_id: string; current_model_name: string; current_supports_streaming: boolean; is_best_available: boolean; upgrades: ModelUpgradeSuggestion[] }
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; is_directory: boolean; engine_type: EngineType; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
 /**

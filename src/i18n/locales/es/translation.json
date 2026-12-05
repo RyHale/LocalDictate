@@ -221,6 +221,26 @@
         "linking": "Downloading…",
         "linkSuccess": "Model linked and downloaded",
         "linkError": "Model could not be linked"
+      },
+      "advisor": {
+        "checking": "Checking model catalog for upgrades…",
+        "upToDateTitle": "{{name}} is up to date",
+        "upToDateRemote": "No faster model at this accuracy or more accurate model at this speed was found in the live catalog.",
+        "upToDateBundled": "Best speed and accuracy in your installed catalog (live check unavailable offline).",
+        "upgradeAvailableTitle": "Better model available",
+        "upgradeAvailableDescription": "A newer model offers better speed or accuracy without trading off the other.",
+        "checkNow": "Check now",
+        "install": "Download",
+        "dismiss": "Dismiss suggestion",
+        "requiresEngineUpdate": "Needs app update",
+        "toastTitle": "Model upgrade available: {{name}}",
+        "viewAction": "View in Models",
+        "reasons": {
+          "faster": "Same accuracy · Faster",
+          "more_accurate": "Same speed · More accurate",
+          "faster_and_more_accurate": "Faster & more accurate",
+          "newer_revision": "Newer model revision"
+        }
       }
     },
     "general": {
@@ -291,6 +311,11 @@
       "volume": {
         "title": "Volumen",
         "description": "Ajusta el volumen de los sonidos de retroalimentación de audio"
+      },
+      "readyPing": {
+        "label": "Voice-ready Ping",
+        "description": "Play a very soft chime the moment your microphone starts picking up audio",
+        "preview": "Preview"
       }
     },
     "advanced": {

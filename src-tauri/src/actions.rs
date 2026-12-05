@@ -645,6 +645,17 @@ impl ShortcutAction for TranscribeAction {
                     debug!("Microphone is receiving samples; recording is ready");
                     utils::emit_recording_ready(&app_clone);
 
+                    let live_settings = get_settings(&app_clone);
+                    if live_settings.recording_ready_ping {
+                        if live_settings.mute_while_recording {
+                            // Let the ~115ms soft ping finish right before system mute engages;
+                            // capture is already running in parallel so no speech is lost.
+                            crate::ready_ping::play_ready_ping_blocking();
+                        } else {
+                            crate::ready_ping::play_ready_ping_async();
+                        }
+                    }
+
                     if rm_clone.is_recording_readiness_current(generation) {
                         rm_clone.apply_mute();
                     }

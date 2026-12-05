@@ -507,6 +507,8 @@ pub struct AppSettings {
     pub post_process_cli_arguments: String,
     #[serde(default)]
     pub mute_while_recording: bool,
+    #[serde(default = "default_recording_ready_ping")]
+    pub recording_ready_ping: bool,
     #[serde(default)]
     pub append_trailing_space: bool,
     #[serde(default = "default_app_language")]
@@ -640,6 +642,10 @@ fn default_overlay_style() -> OverlayStyle {
 }
 
 fn default_vad_enabled() -> bool {
+    true
+}
+
+fn default_recording_ready_ping() -> bool {
     true
 }
 
@@ -1111,6 +1117,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_cli_executable: String::new(),
         post_process_cli_arguments: String::new(),
         mute_while_recording: false,
+        recording_ready_ping: default_recording_ready_ping(),
         append_trailing_space: false,
         app_language: default_app_language(),
         theme: default_theme(),
