@@ -1,5 +1,7 @@
 import {
   commands,
+  type OverlayVisualizer,
+  type SurfaceStyle,
   type Theme,
   type ThemeAccent,
   type UiFontSize,
@@ -25,6 +27,8 @@ import {
 export const THEME_STORAGE_KEY = "localdictate.theme";
 export const LEGACY_THEME_STORAGE_KEY = "handy.theme";
 export const THEME_ACCENT_STORAGE_KEY = "localdictate.theme-accent";
+export const SURFACE_STYLE_STORAGE_KEY = "localdictate.surface-style";
+export const OVERLAY_VISUALIZER_STORAGE_KEY = "localdictate.overlay-visualizer";
 export const UI_FONT_SIZE_STORAGE_KEY = "localdictate.ui-font-size";
 export const WIDGET_ANIMATION_STORAGE_KEY = "localdictate.widget-animation";
 
@@ -35,6 +39,22 @@ export const THEME_ACCENT_OPTIONS: ThemeAccent[] = [
   "teal",
   "rose",
   "amber",
+  "platinum",
+  "lime",
+  "coral",
+];
+export const SURFACE_STYLE_OPTIONS: SurfaceStyle[] = [
+  "obsidian",
+  "frost",
+  "ink",
+  "studio",
+  "classic",
+];
+export const OVERLAY_VISUALIZER_OPTIONS: OverlayVisualizer[] = [
+  "bars",
+  "wave",
+  "orb",
+  "dots",
 ];
 export const UI_FONT_SIZE_OPTIONS: UiFontSize[] = ["small", "default", "large"];
 export const WIDGET_ANIMATION_OPTIONS: WidgetAnimation[] = [
@@ -49,11 +69,21 @@ const isTheme = (value: unknown): value is Theme =>
 const isThemeAccent = (value: unknown): value is ThemeAccent =>
   THEME_ACCENT_OPTIONS.includes(value as ThemeAccent);
 
+const isSurfaceStyle = (value: unknown): value is SurfaceStyle =>
+  SURFACE_STYLE_OPTIONS.includes(value as SurfaceStyle);
+
+const isOverlayVisualizer = (value: unknown): value is OverlayVisualizer =>
+  OVERLAY_VISUALIZER_OPTIONS.includes(value as OverlayVisualizer);
+
 const isUiFontSize = (value: unknown): value is UiFontSize =>
   UI_FONT_SIZE_OPTIONS.includes(value as UiFontSize);
 
 const isWidgetAnimation = (value: unknown): value is WidgetAnimation =>
   WIDGET_ANIMATION_OPTIONS.includes(value as WidgetAnimation);
+
+export const surfaceStyleAttribute = (
+  style: SurfaceStyle,
+): string | undefined => (style === "obsidian" ? undefined : style);
 
 export const uiFontSizeAttribute = (size: UiFontSize): string | undefined =>
   size === "default" ? undefined : size;
@@ -126,6 +156,52 @@ export const getStoredThemeAccent = (): ThemeAccent => {
   return "blue";
 };
 
+export const applySurfaceStyle = (style: SurfaceStyle): void => {
+  const root = document.documentElement;
+  const attribute = surfaceStyleAttribute(style);
+  if (attribute === undefined) delete root.dataset.surface;
+  else root.dataset.surface = attribute;
+  try {
+    localStorage.setItem(SURFACE_STYLE_STORAGE_KEY, style);
+  } catch {
+    // The persisted Rust setting remains the source of truth.
+  }
+};
+
+export const getStoredSurfaceStyle = (): SurfaceStyle => {
+  try {
+    const stored = localStorage.getItem(SURFACE_STYLE_STORAGE_KEY);
+    if (isSurfaceStyle(stored)) return stored;
+  } catch {
+    // Ignore storage failures and default to Obsidian.
+  }
+  return "obsidian";
+};
+
+export const applyOverlayVisualizer = (
+  visualizer: OverlayVisualizer,
+  setAttribute = false,
+): void => {
+  if (setAttribute) {
+    document.documentElement.dataset.visualizer = visualizer;
+  }
+  try {
+    localStorage.setItem(OVERLAY_VISUALIZER_STORAGE_KEY, visualizer);
+  } catch {
+    // The persisted Rust setting remains the source of truth.
+  }
+};
+
+export const getStoredOverlayVisualizer = (): OverlayVisualizer => {
+  try {
+    const stored = localStorage.getItem(OVERLAY_VISUALIZER_STORAGE_KEY);
+    if (isOverlayVisualizer(stored)) return stored;
+  } catch {
+    // Ignore storage failures and default to Bars.
+  }
+  return "bars";
+};
+
 export const applyUiFontSize = (size: UiFontSize): void => {
   const root = document.documentElement;
   const attribute = uiFontSizeAttribute(size);
@@ -171,12 +247,19 @@ export const getStoredWidgetAnimation = (): WidgetAnimation => {
 };
 
 /** Apply the persisted theme from AppSettings (the source of truth). */
-export const syncThemeFromSettings = async (): Promise<void> => {
+export const syncThemeFromSettings = async (
+  options: { applyVisualizerAttribute?: boolean } = {},
+): Promise<void> => {
   try {
     const result = await commands.getAppSettings();
     if (result.status === "ok") {
       applyTheme(result.data.theme ?? "system");
       applyThemeAccent(result.data.theme_accent ?? "blue");
+      applySurfaceStyle(result.data.surface_style ?? "obsidian");
+      applyOverlayVisualizer(
+        result.data.overlay_visualizer ?? "bars",
+        options.applyVisualizerAttribute ?? false,
+      );
       applyUiFontSize(result.data.ui_font_size ?? "default");
       applyWidgetAnimation(result.data.widget_animation ?? "full");
     }

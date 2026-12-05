@@ -4,10 +4,14 @@ import { platform } from "@tauri-apps/plugin-os";
 import App from "./App";
 import { installCompatShims } from "./lib/compat";
 import {
+  applyOverlayVisualizer,
+  applySurfaceStyle,
   applyTheme,
   applyThemeAccent,
   applyUiFontSize,
   applyWidgetAnimation,
+  getStoredOverlayVisualizer,
+  getStoredSurfaceStyle,
   getStoredTheme,
   getStoredThemeAccent,
   getStoredUiFontSize,
@@ -24,6 +28,8 @@ document.documentElement.dataset.platform = platform();
 // the wrong palette, then reconcile with the persisted setting once it loads.
 applyTheme(getStoredTheme());
 applyThemeAccent(getStoredThemeAccent());
+applySurfaceStyle(getStoredSurfaceStyle());
+applyOverlayVisualizer(getStoredOverlayVisualizer());
 applyUiFontSize(getStoredUiFontSize());
 applyWidgetAnimation(getStoredWidgetAnimation());
 syncThemeFromSettings();

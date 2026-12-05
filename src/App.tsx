@@ -259,11 +259,11 @@ function App() {
         unstyled: true,
         classNames: {
           toast:
-            "bg-background border border-mid-gray/20 rounded-lg shadow-lg px-4 py-3 flex items-center gap-3 text-sm",
-          title: "font-medium",
-          description: "text-mid-gray",
+            "bg-elevated border border-hairline rounded-xl shadow-[0_12px_32px_-8px_oklch(0_0_0/0.45),0_0_0_1px_oklch(0_0_0/0.18)] px-4 py-3 flex items-center gap-3 text-[13px]",
+          title: "font-medium text-text",
+          description: "text-text/60 text-xs",
           actionButton:
-            "px-2 py-1 text-xs font-medium rounded-lg border bg-mid-gray/10 border-mid-gray/20 hover:bg-background-ui/30 hover:border-logo-primary cursor-pointer whitespace-nowrap",
+            "px-2.5 py-1 text-xs font-medium rounded-[var(--radius-control)] border bg-control border-hairline hover:border-border cursor-pointer whitespace-nowrap",
         },
       }}
     />
@@ -289,6 +289,10 @@ function App() {
       <div
         dir={direction}
         className="h-screen flex flex-col select-none cursor-default"
+        style={{
+          backgroundImage: "var(--canvas-art, none)",
+          backgroundColor: "var(--color-background)",
+        }}
       >
         <ErrorBoundary context="What's New">
           <WhatsNewGate />
@@ -300,7 +304,10 @@ function App() {
             onSectionChange={setCurrentSection}
           />
           {/* Scrollable content area */}
-          <main className="flex-1 flex flex-col overflow-hidden bg-background">
+          <main
+            className="flex-1 flex flex-col overflow-hidden"
+            style={{ backgroundImage: "var(--canvas-glow)" }}
+          >
             <div className="flex-1 overflow-y-auto">
               <div className="flex flex-col items-center gap-5 px-8 py-7">
                 <AccessibilityPermissions />

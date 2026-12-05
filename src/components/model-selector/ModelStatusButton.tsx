@@ -25,39 +25,63 @@ const ModelStatusButton: React.FC<ModelStatusButtonProps> = ({
   onClick,
   className = "",
 }) => {
-  const getStatusColor = (status: ModelStatus): string => {
+  const getStatusStyle = (
+    status: ModelStatus,
+  ): { dot: string; glow: string } => {
     switch (status) {
       case "ready":
-        return "bg-green-400";
+        return {
+          dot: "bg-emerald-400",
+          glow: "0 0 6px oklch(0.76 0.16 155 / 0.75)",
+        };
       case "loading":
-        return "bg-yellow-400 animate-pulse";
+        return {
+          dot: "bg-warning animate-pulse",
+          glow: "0 0 6px color-mix(in oklch, var(--color-warning) 75%, transparent)",
+        };
       case "downloading":
-        return "bg-logo-primary animate-pulse";
+        return {
+          dot: "bg-logo-primary animate-pulse",
+          glow: "0 0 6px color-mix(in oklch, var(--color-logo-primary) 75%, transparent)",
+        };
       case "verifying":
-        return "bg-orange-400 animate-pulse";
       case "extracting":
-        return "bg-orange-400 animate-pulse";
+        return {
+          dot: "bg-warning animate-pulse",
+          glow: "0 0 6px color-mix(in oklch, var(--color-warning) 75%, transparent)",
+        };
       case "error":
-        return "bg-red-400";
-      case "unloaded":
-        return "bg-mid-gray/60";
       case "none":
-        return "bg-red-400";
+        return {
+          dot: "bg-error",
+          glow: "0 0 6px color-mix(in oklch, var(--color-error) 75%, transparent)",
+        };
+      case "unloaded":
       default:
-        return "bg-mid-gray/60";
+        return {
+          dot: "bg-mid-gray/60",
+          glow: "none",
+        };
     }
   };
 
+  const statusStyle = getStatusStyle(status);
+
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`flex min-h-8 max-w-full items-center gap-2 rounded-lg px-2 hover:bg-mid-gray/10 hover:text-text/80 transition-colors ${className}`}
-      title={`Model status: ${displayText}`}
+      className={`flex h-7 max-w-full items-center gap-2 rounded-[var(--radius-control)] border border-transparent px-2.5 text-xs font-medium text-text/75 transition-[background-color,border-color,color] duration-150 hover:border-hairline hover:bg-text/[0.05] hover:text-text cursor-pointer ${className}`}
+      title={displayText}
     >
-      <div className={`w-2 h-2 rounded-full ${getStatusColor(status)}`} />
+      <span
+        aria-hidden="true"
+        className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusStyle.dot}`}
+        style={{ boxShadow: statusStyle.glow }}
+      />
       <span className="max-w-56 truncate">{displayText}</span>
       <svg
-        className={`w-3 h-3 transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
+        className={`h-3 w-3 text-text/45 transition-transform duration-150 ${isDropdownOpen ? "rotate-180" : ""}`}
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

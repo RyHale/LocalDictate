@@ -246,7 +246,7 @@ export const HistorySettings: React.FC = () => {
     content = (
       <>
         <AudioPlayerGroup>
-          <div className="divide-y divide-mid-gray/20">
+          <div className="divide-y divide-hairline">
             {entries.map((entry) => (
               <HistoryEntryComponent
                 key={entry.id}
@@ -268,10 +268,10 @@ export const HistorySettings: React.FC = () => {
 
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
-      <div className="space-y-2">
-        <div className="px-4 flex items-center justify-between">
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
           <div>
-            <h2 className="text-xs font-medium text-mid-gray uppercase tracking-wide">
+            <h2 className="settings-group-title text-[11px] font-semibold uppercase tracking-[0.08em] text-text/45">
               {t("settings.history.title")}
             </h2>
           </div>
@@ -280,7 +280,14 @@ export const HistorySettings: React.FC = () => {
             label={t("settings.history.openFolder")}
           />
         </div>
-        <div className="bg-background border border-mid-gray/20 rounded-lg overflow-visible">
+        <div
+          className="overflow-visible rounded-[var(--radius-group)] border border-hairline bg-background-raised"
+          style={{
+            boxShadow: "inset 0 1px 0 var(--color-rim), var(--shadow-card)",
+            backdropFilter: "var(--surface-filter)",
+            WebkitBackdropFilter: "var(--surface-filter)",
+          }}
+        >
           {content}
         </div>
       </div>
@@ -411,12 +418,12 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
       </div>
 
       <p
-        className={`italic text-sm pb-2 ${
+        className={`pb-2 text-[13.5px] leading-relaxed ${
           retrying
             ? ""
             : hasTranscription
               ? "text-text/90 select-text cursor-text whitespace-pre-wrap break-words"
-              : "text-text/40"
+              : "text-text/40 italic"
         }`}
         style={
           retrying

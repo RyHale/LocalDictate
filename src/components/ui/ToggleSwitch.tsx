@@ -34,7 +34,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       tooltipPosition={tooltipPosition}
     >
       <label
-        className={`flex items-center ${disabled || isUpdating ? "cursor-not-allowed" : "cursor-pointer"}`}
+        className={`group/toggle inline-flex items-center ${disabled || isUpdating ? "cursor-not-allowed" : "cursor-pointer"}`}
       >
         <input
           type="checkbox"
@@ -44,7 +44,27 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
           disabled={disabled || isUpdating}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <div className="relative w-11 h-6 bg-mid-gray/20 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-logo-primary rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-background-ui peer-disabled:opacity-50"></div>
+        <span
+          className="toggle-track relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-text/12 transition-[background-color,box-shadow] duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-logo-primary peer-checked:bg-background-ui peer-disabled:opacity-50"
+          style={
+            checked
+              ? {
+                  boxShadow:
+                    "inset 0 1px 0 oklch(1 0 0 / 0.25), 0 0 12px -2px color-mix(in oklch, var(--color-logo-primary) calc(var(--glow-strength) * 55%), transparent)",
+                }
+              : {
+                  boxShadow: "inset 0 0 0 1px var(--color-hairline)",
+                }
+          }
+        >
+          <span
+            className={`pointer-events-none block h-4 w-4 rounded-full bg-[oklch(0.99_0_0)] shadow-[0_1px_2px_oklch(0_0_0/0.35)] transition-[transform,width] duration-[220ms] ease-[cubic-bezier(0.3,1.4,0.5,1)] group-active/toggle:w-[19px] ${
+              checked
+                ? "translate-x-[18px] rtl:-translate-x-[18px] group-active/toggle:translate-x-[15px] rtl:group-active/toggle:-translate-x-[15px]"
+                : "translate-x-[2px] rtl:-translate-x-[2px]"
+            }`}
+          />
+        </span>
       </label>
       {isUpdating && (
         <div className="absolute inset-0 flex items-center justify-center">

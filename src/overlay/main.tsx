@@ -5,10 +5,14 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import RecordingOverlay from "./RecordingOverlay";
 import ThemeDragHandle from "./ThemeDragHandle";
 import {
+  applyOverlayVisualizer,
+  applySurfaceStyle,
   applyTheme,
   applyThemeAccent,
   applyUiFontSize,
   applyWidgetAnimation,
+  getStoredOverlayVisualizer,
+  getStoredSurfaceStyle,
   getStoredTheme,
   getStoredThemeAccent,
   getStoredUiFontSize,
@@ -16,6 +20,8 @@ import {
   syncThemeFromSettings,
 } from "@/lib/utils/theme";
 import type {
+  OverlayVisualizer,
+  SurfaceStyle,
   Theme,
   ThemeAccent,
   UiFontSize,
@@ -29,12 +35,20 @@ import "@/i18n";
 // the overlay booted first, then follow live changes.
 applyTheme(getStoredTheme());
 applyThemeAccent(getStoredThemeAccent());
+applySurfaceStyle(getStoredSurfaceStyle());
+applyOverlayVisualizer(getStoredOverlayVisualizer(), true);
 applyUiFontSize(getStoredUiFontSize());
 applyWidgetAnimation(getStoredWidgetAnimation());
-syncThemeFromSettings();
+syncThemeFromSettings({ applyVisualizerAttribute: true });
 listen<Theme>("theme-changed", (event) => applyTheme(event.payload));
 listen<ThemeAccent>("theme-accent-changed", (event) =>
   applyThemeAccent(event.payload),
+);
+listen<SurfaceStyle>("surface-style-changed", (event) =>
+  applySurfaceStyle(event.payload),
+);
+listen<OverlayVisualizer>("overlay-visualizer-changed", (event) =>
+  applyOverlayVisualizer(event.payload, true),
 );
 listen<UiFontSize>("ui-font-size-changed", (event) =>
   applyUiFontSize(event.payload),

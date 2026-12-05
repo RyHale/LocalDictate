@@ -2,8 +2,12 @@ import { describe, expect, test } from "bun:test";
 
 import {
   LEGACY_THEME_STORAGE_KEY,
+  OVERLAY_VISUALIZER_OPTIONS,
   readStoredTheme,
   reducesWidgetMotion,
+  SURFACE_STYLE_OPTIONS,
+  surfaceStyleAttribute,
+  THEME_ACCENT_OPTIONS,
   THEME_STORAGE_KEY,
   UI_FONT_SIZE_OPTIONS,
   uiFontSizeAttribute,
@@ -50,5 +54,30 @@ describe("appearance runtime choices", () => {
     expect(reducesWidgetMotion("full")).toBe(false);
     expect(reducesWidgetMotion("reduced")).toBe(true);
     expect(reducesWidgetMotion("off")).toBe(true);
+  });
+
+  test("maps Obsidian to the base attribute and exposes curated styles, accents, and visualizers", () => {
+    expect(SURFACE_STYLE_OPTIONS).toEqual([
+      "obsidian",
+      "frost",
+      "ink",
+      "studio",
+      "classic",
+    ]);
+    expect(surfaceStyleAttribute("obsidian")).toBeUndefined();
+    expect(surfaceStyleAttribute("frost")).toBe("frost");
+    expect(surfaceStyleAttribute("classic")).toBe("classic");
+
+    expect(OVERLAY_VISUALIZER_OPTIONS).toEqual(["bars", "wave", "orb", "dots"]);
+    expect(THEME_ACCENT_OPTIONS).toEqual([
+      "blue",
+      "violet",
+      "teal",
+      "rose",
+      "amber",
+      "platinum",
+      "lime",
+      "coral",
+    ]);
   });
 });

@@ -346,7 +346,7 @@
         },
         "position": {
           "title": "Pozice překryvu",
-          "description": "Zobrazovat vizuální překryv během nahrávání a přepisu. Na Linuxu je doporučeno \u0027Žádné\u0027.",
+          "description": "Zobrazovat vizuální překryv během nahrávání a přepisu. Na Linuxu je doporučeno 'Žádné'.",
           "options": {
             "bottom": "Dole",
             "top": "Nahoře"
@@ -375,7 +375,7 @@
       },
       "clipboardHandling": {
         "title": "Práce se schránkou",
-        "description": "\u0027Neměnit schránku\u0027 zachová po přepisu aktuální obsah schránky. \u0027Kopírovat do schránky\u0027 ponechá po vložení výsledek přepisu ve schránce.",
+        "description": "'Neměnit schránku' zachová po přepisu aktuální obsah schránky. 'Kopírovat do schránky' ponechá po vložení výsledek přepisu ve schránce.",
         "options": {
           "dontModify": "Neměnit schránku",
           "copyToClipboard": "Kopírovat do schránky"
@@ -468,7 +468,6 @@
             "placeholder": "--print\\n--model\\nfast-model"
           }
         },
-
         "appleIntelligence": {
           "unavailable": "Apple Intelligence není na tomto zařízení k dispozici. Vyžaduje Mac s Apple Silicon a macOS Tahoe (26.0) nebo novější a povolené Apple Intelligence v Nastavení systému."
         },
@@ -518,13 +517,13 @@
         "promptLabelPlaceholder": "Zadejte název promptu",
         "promptInstructions": "Instrukce promptu",
         "promptInstructionsPlaceholder": "Napište instrukce, které se mají spustit po přepisu. Příklad: Zlepšete gramatiku a srozumitelnost následujícího textu: ${output}",
-        "promptTip": "Tip: Použijte \u003ccode\u003e${output}\u003c/code\u003e pro vložení přepsaného textu do promptu.",
+        "promptTip": "Tip: Použijte <code>${output}</code> pro vložení přepsaného textu do promptu.",
         "updatePrompt": "Aktualizovat prompt",
         "deletePrompt": "Smazat prompt",
         "createPrompt": "Vytvořit prompt",
         "cancel": "Zrušit",
         "selectToEdit": "Vyberte výše prompt, abyste zobrazili a upravili jeho podrobnosti.",
-        "createFirst": "Klikněte nahoře na \u0027Vytvořit nový prompt\u0027 a vytvořte svůj první prompt pro následné zpracování.",
+        "createFirst": "Klikněte nahoře na 'Vytvořit nový prompt' a vytvořte svůj první prompt pro následné zpracování.",
         "description": "Create reusable cleanup instructions, then switch profiles from the footer before dictating.",
         "profile": "Cleanup profile",
         "libraryTitle": "Your profiles",
@@ -537,7 +536,7 @@
         "keepOne": "At least one cleanup profile is required.",
         "copyName": "{{name}} copy",
         "deleteTitle": "Delete cleanup profile",
-        "deleteConfirm": "Delete the cleanup profile \u0027{{name}}\u0027?",
+        "deleteConfirm": "Delete the cleanup profile '{{name}}'?",
         "created": "Cleanup profile created",
         "createError": "Cleanup profile could not be created",
         "updated": "Cleanup profile saved",
@@ -785,7 +784,10 @@
       "violet": "Violet",
       "teal": "Teal",
       "rose": "Rose",
-      "amber": "Amber"
+      "amber": "Amber",
+      "platinum": "Platinum",
+      "lime": "Lime",
+      "coral": "Coral"
     }
   },
   "appearance": {
@@ -799,7 +801,8 @@
         "small": "Small",
         "default": "Default",
         "large": "Large"
-      }
+      },
+      "glyph": "Aa"
     },
     "widgetAnimation": {
       "title": "Animations",
@@ -808,6 +811,43 @@
         "full": "Full",
         "reduced": "Reduced",
         "off": "Off"
+      }
+    },
+    "lookTitle": "Look",
+    "themesTitle": "Overlay Themes",
+    "characterThemeNotice": "A character theme is active — style and visualizer apply to the Classic overlay.",
+    "useClassicOverlay": "Use Classic",
+    "preview": {
+      "modeLabel": "Overlay preview state",
+      "replay": "Replay streaming preview",
+      "switchToLightDesk": "Preview on light backdrop",
+      "switchToDarkDesk": "Preview on dark backdrop",
+      "modes": {
+        "idle": "Idle",
+        "listening": "Listening",
+        "live": "Live",
+        "working": "Working"
+      }
+    },
+    "style": {
+      "title": "Surface Style",
+      "description": "Choose the visual finish for both the LocalDictate window and the floating recording overlay",
+      "options": {
+        "obsidian": "Obsidian",
+        "frost": "Frost",
+        "ink": "Ink",
+        "studio": "Studio",
+        "classic": "Classic"
+      }
+    },
+    "visualizer": {
+      "title": "Audio Visualizer",
+      "description": "Choose how your voice animates inside the recording overlay",
+      "options": {
+        "bars": "Bars",
+        "wave": "Wave",
+        "orb": "Orb",
+        "dots": "Dots"
       }
     }
   },

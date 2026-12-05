@@ -1,24 +1,72 @@
-/* LocalDictate colors */
+/* LocalDictate design tokens
+ *
+ * Shared by the settings window (via App.css) and the recording overlay (via
+ * overlay/RecordingOverlay.css), so both documents resolve the same palette.
+ *
+ * Layering, from source to use:
+ *   1. Source pairs — every themed value is written once as a `--light-*` /
+ *      `--dark-*` pair. The base `:root` holds the Obsidian surface; each
+ *      `:root[data-surface="…"]` block only redefines source pairs.
+ *   2. Accent sources — `--accent-*` values, redefined per `data-accent`.
+ *   3. Active tokens — `--color-*`, `--shadow-card`, `--ov-*` point at one side
+ *      of each pair. They are mapped in exactly three places: light (base),
+ *      dark via `prefers-color-scheme` (unless forced light), and forced dark.
+ *
+ * Because custom properties resolve where they are declared (always `:root`),
+ * a surface or accent block that only changes sources is picked up by every
+ * mode path automatically — no per-surface duplication of the mode blocks.
+ */
 
 :root {
-  /* Palette source of truth. Each themed color is defined once as a
-     light/dark pair; the active tokens below and the `data-theme` overrides
-     in App.css reference these, so a hex value lives in exactly one place. */
-  --light-color-text: oklch(0.205 0.018 250);
-  --light-color-background: oklch(0.985 0.004 240);
+  /* ---------- Typography (style constants) ---------- */
+  --font-ui:
+    "Inter Variable", "Inter", "Segoe UI Variable", "Segoe UI", system-ui,
+    sans-serif;
+  --font-display: var(--font-ui);
+  --font-mono:
+    "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", ui-monospace,
+    monospace;
+
+  /* ---------- Accent sources (default: blue) ---------- */
   --accent-color-light: oklch(0.62 0.15 238);
   --accent-color-dark: oklch(0.73 0.13 238);
   --accent-fill-light: oklch(0.57 0.17 238);
   --accent-fill-dark: oklch(0.66 0.14 238);
+  --accent-on-light: oklch(0.985 0.004 240);
+  --accent-on-dark: oklch(0.985 0.004 240);
+
+  /* ---------- Obsidian surface (default) ---------- */
+  --light-color-text: oklch(0.185 0.005 265);
+  --light-color-background: oklch(0.978 0.002 265);
+  --light-color-background-sidebar: oklch(0.955 0.003 265);
+  --light-color-background-raised: oklch(1 0 0);
+  --light-color-control: oklch(0.95 0.003 265);
+  --light-color-elevated: oklch(1 0 0);
+  --light-color-border: oklch(0.2 0.01 265 / 0.14);
+  --light-color-hairline: oklch(0.2 0.01 265 / 0.08);
+  --light-color-rim: oklch(1 0 0 / 0.9);
+  --light-shadow-card:
+    0 1px 2px oklch(0.2 0.01 265 / 0.06),
+    0 8px 24px -16px oklch(0.2 0.01 265 / 0.2);
+
+  --dark-color-text: oklch(0.965 0.003 265);
+  --dark-color-background: oklch(0.155 0.004 265);
+  --dark-color-background-sidebar: oklch(0.125 0.004 265);
+  --dark-color-background-raised: oklch(0.195 0.005 265);
+  --dark-color-control: oklch(0.245 0.006 265);
+  --dark-color-elevated: oklch(0.215 0.006 265);
+  --dark-color-border: oklch(1 0 0 / 0.11);
+  --dark-color-hairline: oklch(1 0 0 / 0.07);
+  --dark-color-rim: oklch(1 0 0 / 0.055);
+  --dark-shadow-card:
+    0 1px 1px oklch(0 0 0 / 0.35), 0 10px 28px -14px oklch(0 0 0 / 0.7);
+
   --light-color-logo-primary: var(--accent-color-light);
   --light-color-logo-stroke: color-mix(
     in oklch,
     var(--accent-color-light),
     oklch(0.22 0.01 250) 42%
   );
-
-  --dark-color-text: oklch(0.955 0.006 240);
-  --dark-color-background: oklch(0.205 0.012 250);
   --dark-color-logo-primary: var(--accent-color-dark);
   --dark-color-logo-stroke: color-mix(
     in oklch,
@@ -26,33 +74,93 @@
     oklch(0.96 0.006 240) 28%
   );
 
-  --light-color-background-raised: oklch(0.998 0.002 240);
-  --light-color-background-sidebar: oklch(0.955 0.008 242);
-  --light-color-control: oklch(0.94 0.01 242);
-  --light-color-border: oklch(0.82 0.012 245);
-  --dark-color-background-raised: oklch(0.235 0.014 250);
-  --dark-color-background-sidebar: oklch(0.17 0.012 250);
-  --dark-color-control: oklch(0.27 0.014 250);
-  --dark-color-border: oklch(0.37 0.014 250);
-
-  /* Semantic status colors. First used by SecureInputWarning; intended to
-     replace the ad-hoc yellow-500/red-500 usages (e.g. ui/Alert.tsx) over
-     time so status styling is themeable from one place. */
+  /* Semantic status colors. */
   --light-color-warning: oklch(0.66 0.15 75);
   --light-color-error: oklch(0.58 0.2 25);
   --dark-color-warning: oklch(0.8 0.14 85);
   --dark-color-error: oklch(0.72 0.16 25);
 
-  /* Tokens that do not change between light and dark */
-  --color-background-ui: var(--accent-fill-light);
-  --color-text-stroke: oklch(0.965 0.004 240);
-  --color-mid-gray: oklch(0.56 0.012 250);
-  --color-on-accent: oklch(0.98 0.004 240);
+  /* Style constants (no light/dark pair). */
+  --radius-group: 14px;
+  --radius-control: 9px;
+  --glow-strength: 1;
+  --surface-filter: none;
+  --control-bevel: inset 0 1px 0 var(--color-rim);
+  --canvas-art: none;
+  --canvas-glow: radial-gradient(
+    900px 420px at 100% -10%,
+    color-mix(
+      in oklch,
+      var(--color-logo-primary) calc(var(--glow-strength) * 8%),
+      transparent
+    ),
+    transparent 70%
+  );
 
-  /* Active palette — defaults to light, follows the OS via the media query
-     below, or is forced by `data-theme` (see the overrides below). */
+  /* Tokens that do not change between light and dark. */
+  --color-text-stroke: oklch(0.965 0.004 240);
+  --color-mid-gray: oklch(0.56 0.01 265);
+
+  /* ---------- Recording overlay glass ----------
+     Obsidian's capsule is always dark — in both modes — which is its
+     signature. `--light-ov-*` therefore aliases the dark side here; the other
+     surfaces define distinct pairs. No `backdrop-filter`: WebView2 cannot blur
+     the desktop behind a transparent window, so the glass is built from
+     alpha, a top sheen, a specular rim, a dark keyline, and a soft shadow. */
+  --dark-ov-bg: linear-gradient(
+    180deg,
+    oklch(0.215 0.004 265 / 0.84),
+    oklch(0.135 0.004 265 / 0.9)
+  );
+  --dark-ov-sheen: radial-gradient(
+    120% 70% at 50% -30%,
+    oklch(1 0 0 / 0.09),
+    transparent 62%
+  );
+  --dark-ov-edge: oklch(1 0 0 / 0.085);
+  --dark-ov-rim: oklch(1 0 0 / 0.16);
+  --dark-ov-keyline: oklch(0 0 0 / 0.45);
+  --dark-ov-inset: 0 0 0 0 transparent;
+  --dark-ov-shadow:
+    0 6px 16px -6px oklch(0 0 0 / 0.5), 0 16px 32px -14px oklch(0 0 0 / 0.45);
+  --dark-ov-text: oklch(0.975 0.002 265);
+  --dark-ov-text-t: oklch(0.975 0.002 265 / 0.5);
+  --dark-ov-muted: oklch(0.72 0.005 265);
+  --dark-ov-hair: oklch(1 0 0 / 0.08);
+  --dark-ov-hair-hover: oklch(1 0 0 / 0.16);
+  --dark-ov-viz: color-mix(
+    in oklch,
+    var(--accent-color-dark) 70%,
+    oklch(0.98 0 0)
+  );
+
+  --light-ov-bg: var(--dark-ov-bg);
+  --light-ov-sheen: var(--dark-ov-sheen);
+  --light-ov-edge: var(--dark-ov-edge);
+  --light-ov-rim: var(--dark-ov-rim);
+  --light-ov-keyline: var(--dark-ov-keyline);
+  --light-ov-inset: var(--dark-ov-inset);
+  --light-ov-shadow: var(--dark-ov-shadow);
+  --light-ov-text: var(--dark-ov-text);
+  --light-ov-text-t: var(--dark-ov-text-t);
+  --light-ov-muted: var(--dark-ov-muted);
+  --light-ov-hair: var(--dark-ov-hair);
+  --light-ov-hair-hover: var(--dark-ov-hair-hover);
+  --light-ov-viz: var(--dark-ov-viz);
+
+  /* Overlay type and streaming-text motion personality (per style). */
+  --ov-font: var(--font-ui);
+  --ov-font-size: 14.5px;
+  --ov-timer-font: var(--font-ui);
+  --reveal-blur: 5px;
+  --reveal-rise: 0.22em;
+  --reveal-dur: 340ms;
+
+  /* ---------- Active tokens: light (default) ---------- */
   --color-text: var(--light-color-text);
   --color-background: var(--light-color-background);
+  --color-background-ui: var(--accent-fill-light);
+  --color-on-accent: var(--accent-on-light);
   --color-logo-primary: var(--light-color-logo-primary);
   --color-logo-stroke: var(--light-color-logo-stroke);
   --color-warning: var(--light-color-warning);
@@ -60,9 +168,454 @@
   --color-background-raised: var(--light-color-background-raised);
   --color-background-sidebar: var(--light-color-background-sidebar);
   --color-control: var(--light-color-control);
+  --color-elevated: var(--light-color-elevated);
   --color-border: var(--light-color-border);
+  --color-hairline: var(--light-color-hairline);
+  --color-rim: var(--light-color-rim);
+  --shadow-card: var(--light-shadow-card);
+  --ov-bg: var(--light-ov-bg);
+  --ov-sheen: var(--light-ov-sheen);
+  --ov-edge: var(--light-ov-edge);
+  --ov-rim: var(--light-ov-rim);
+  --ov-keyline: var(--light-ov-keyline);
+  --ov-inset: var(--light-ov-inset);
+  --ov-shadow: var(--light-ov-shadow);
+  --ov-text: var(--light-ov-text);
+  --ov-text-t: var(--light-ov-text-t);
+  --ov-muted: var(--light-ov-muted);
+  --ov-hair: var(--light-ov-hair);
+  --ov-hair-hover: var(--light-ov-hair-hover);
+  --ov-viz: var(--light-ov-viz);
 }
 
+/* ---------- Active tokens: dark (OS preference, unless forced light) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-text: var(--dark-color-text);
+    --color-background: var(--dark-color-background);
+    --color-background-ui: var(--accent-fill-dark);
+    --color-on-accent: var(--accent-on-dark);
+    --color-logo-primary: var(--dark-color-logo-primary);
+    --color-logo-stroke: var(--dark-color-logo-stroke);
+    --color-warning: var(--dark-color-warning);
+    --color-error: var(--dark-color-error);
+    --color-background-raised: var(--dark-color-background-raised);
+    --color-background-sidebar: var(--dark-color-background-sidebar);
+    --color-control: var(--dark-color-control);
+    --color-elevated: var(--dark-color-elevated);
+    --color-border: var(--dark-color-border);
+    --color-hairline: var(--dark-color-hairline);
+    --color-rim: var(--dark-color-rim);
+    --shadow-card: var(--dark-shadow-card);
+    --ov-bg: var(--dark-ov-bg);
+    --ov-sheen: var(--dark-ov-sheen);
+    --ov-edge: var(--dark-ov-edge);
+    --ov-rim: var(--dark-ov-rim);
+    --ov-keyline: var(--dark-ov-keyline);
+    --ov-inset: var(--dark-ov-inset);
+    --ov-shadow: var(--dark-ov-shadow);
+    --ov-text: var(--dark-ov-text);
+    --ov-text-t: var(--dark-ov-text-t);
+    --ov-muted: var(--dark-ov-muted);
+    --ov-hair: var(--dark-ov-hair);
+    --ov-hair-hover: var(--dark-ov-hair-hover);
+    --ov-viz: var(--dark-ov-viz);
+  }
+}
+
+/* ---------- Active tokens: forced dark ----------
+   Driven by the `theme` setting via `document.documentElement.dataset.theme`.
+   Forced light needs no block: the base `:root` mapping is light and the
+   media query above excludes `[data-theme="light"]`. Lives here (not in
+   App.css) so the settings window and the overlay both honour it. */
+:root[data-theme="dark"] {
+  --color-text: var(--dark-color-text);
+  --color-background: var(--dark-color-background);
+  --color-background-ui: var(--accent-fill-dark);
+  --color-on-accent: var(--accent-on-dark);
+  --color-logo-primary: var(--dark-color-logo-primary);
+  --color-logo-stroke: var(--dark-color-logo-stroke);
+  --color-warning: var(--dark-color-warning);
+  --color-error: var(--dark-color-error);
+  --color-background-raised: var(--dark-color-background-raised);
+  --color-background-sidebar: var(--dark-color-background-sidebar);
+  --color-control: var(--dark-color-control);
+  --color-elevated: var(--dark-color-elevated);
+  --color-border: var(--dark-color-border);
+  --color-hairline: var(--dark-color-hairline);
+  --color-rim: var(--dark-color-rim);
+  --shadow-card: var(--dark-shadow-card);
+  --ov-bg: var(--dark-ov-bg);
+  --ov-sheen: var(--dark-ov-sheen);
+  --ov-edge: var(--dark-ov-edge);
+  --ov-rim: var(--dark-ov-rim);
+  --ov-keyline: var(--dark-ov-keyline);
+  --ov-inset: var(--dark-ov-inset);
+  --ov-shadow: var(--dark-ov-shadow);
+  --ov-text: var(--dark-ov-text);
+  --ov-text-t: var(--dark-ov-text-t);
+  --ov-muted: var(--dark-ov-muted);
+  --ov-hair: var(--dark-ov-hair);
+  --ov-hair-hover: var(--dark-ov-hair-hover);
+  --ov-viz: var(--dark-ov-viz);
+}
+
+/* ======================================================================
+   Surfaces — each block only redefines source pairs and style constants.
+   ====================================================================== */
+
+/* Frost: cool milky glass. The settings window blurs its own canvas art
+   (`--surface-filter` on groups, sidebar, footer and menus). */
+:root[data-surface="frost"] {
+  --light-color-text: oklch(0.22 0.02 245);
+  --light-color-background: oklch(0.95 0.014 235);
+  --light-color-background-sidebar: oklch(1 0 0 / 0.42);
+  --light-color-background-raised: oklch(1 0 0 / 0.62);
+  --light-color-control: oklch(1 0 0 / 0.72);
+  --light-color-elevated: oklch(0.985 0.006 235 / 0.92);
+  --light-color-border: oklch(0.3 0.03 240 / 0.12);
+  --light-color-hairline: oklch(0.3 0.03 240 / 0.07);
+  --light-color-rim: oklch(1 0 0 / 0.95);
+  --light-shadow-card:
+    0 1px 2px oklch(0.3 0.05 240 / 0.07),
+    0 10px 28px -16px oklch(0.3 0.05 240 / 0.24);
+
+  --dark-color-text: oklch(0.97 0.006 235);
+  --dark-color-background: oklch(0.225 0.018 240);
+  --dark-color-background-sidebar: oklch(0.2 0.018 240 / 0.6);
+  --dark-color-background-raised: oklch(0.3 0.02 240 / 0.55);
+  --dark-color-control: oklch(0.36 0.02 240 / 0.6);
+  --dark-color-elevated: oklch(0.3 0.02 240 / 0.9);
+  --dark-color-border: oklch(1 0 0 / 0.14);
+  --dark-color-hairline: oklch(1 0 0 / 0.08);
+  --dark-color-rim: oklch(1 0 0 / 0.14);
+  --dark-shadow-card:
+    0 1px 1px oklch(0.1 0.02 240 / 0.3),
+    0 12px 30px -14px oklch(0.1 0.02 240 / 0.6);
+
+  --radius-group: 18px;
+  --radius-control: 11px;
+  --glow-strength: 0.6;
+  --surface-filter: blur(20px) saturate(150%);
+  --canvas-art:
+    radial-gradient(
+      60% 50% at 0% 0%,
+      color-mix(in oklch, var(--color-logo-primary) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 60% at 100% 100%,
+      oklch(0.75 0.08 200 / 0.18),
+      transparent 70%
+    );
+
+  --light-ov-bg: linear-gradient(
+    180deg,
+    oklch(0.995 0.003 235 / 0.88),
+    oklch(0.955 0.01 235 / 0.84)
+  );
+  --light-ov-sheen: radial-gradient(
+    120% 70% at 50% -30%,
+    oklch(1 0 0 / 0.7),
+    transparent 62%
+  );
+  --light-ov-edge: oklch(1 0 0 / 0.85);
+  --light-ov-rim: oklch(1 0 0);
+  --light-ov-keyline: oklch(0.28 0.03 240 / 0.16);
+  --light-ov-inset: 0 0 0 0 transparent;
+  --light-ov-shadow:
+    0 6px 16px -8px oklch(0.3 0.05 240 / 0.25),
+    0 16px 32px -14px oklch(0.3 0.05 240 / 0.22);
+  --light-ov-text: oklch(0.2 0.02 245);
+  --light-ov-text-t: oklch(0.2 0.02 245 / 0.42);
+  --light-ov-muted: oklch(0.45 0.02 245);
+  --light-ov-hair: oklch(0.3 0.03 240 / 0.08);
+  --light-ov-hair-hover: oklch(0.3 0.03 240 / 0.15);
+  --light-ov-viz: var(--accent-color-light);
+
+  --dark-ov-bg: linear-gradient(
+    180deg,
+    oklch(0.34 0.02 235 / 0.8),
+    oklch(0.26 0.02 235 / 0.84)
+  );
+  --dark-ov-sheen: radial-gradient(
+    120% 70% at 50% -30%,
+    oklch(1 0 0 / 0.14),
+    transparent 62%
+  );
+  --dark-ov-edge: oklch(1 0 0 / 0.14);
+  --dark-ov-rim: oklch(1 0 0 / 0.22);
+  --dark-ov-keyline: oklch(0.1 0.02 240 / 0.4);
+  --dark-ov-shadow:
+    0 6px 16px -6px oklch(0.1 0.02 240 / 0.5),
+    0 16px 32px -14px oklch(0.1 0.02 240 / 0.45);
+  --dark-ov-text: oklch(0.98 0.004 235);
+  --dark-ov-text-t: oklch(0.98 0.004 235 / 0.52);
+  --dark-ov-muted: oklch(0.8 0.012 235);
+  --dark-ov-hair: oklch(1 0 0 / 0.1);
+  --dark-ov-hair-hover: oklch(1 0 0 / 0.18);
+
+  --reveal-blur: 8px;
+  --reveal-rise: 0.3em;
+  --reveal-dur: 420ms;
+}
+
+/* Ink: midnight indigo with parchment text; an editorial serif for titles
+   and the overlay transcript. */
+:root[data-surface="ink"] {
+  --light-color-text: oklch(0.22 0.05 272);
+  --light-color-background: oklch(0.968 0.01 85);
+  --light-color-background-sidebar: oklch(0.94 0.014 85);
+  --light-color-background-raised: oklch(0.988 0.006 85);
+  --light-color-control: oklch(0.93 0.014 85);
+  --light-color-elevated: oklch(0.99 0.006 85);
+  --light-color-border: oklch(0.28 0.05 272 / 0.16);
+  --light-color-hairline: oklch(0.28 0.05 272 / 0.09);
+  --light-color-rim: oklch(1 0 0 / 0.7);
+  --light-shadow-card:
+    0 1px 2px oklch(0.28 0.05 272 / 0.06),
+    0 8px 24px -16px oklch(0.28 0.05 272 / 0.2);
+
+  --dark-color-text: oklch(0.95 0.012 85);
+  --dark-color-background: oklch(0.165 0.028 272);
+  --dark-color-background-sidebar: oklch(0.14 0.026 272);
+  --dark-color-background-raised: oklch(0.2 0.032 272);
+  --dark-color-control: oklch(0.25 0.036 272);
+  --dark-color-elevated: oklch(0.225 0.034 272);
+  --dark-color-border: oklch(0.8 0.06 272 / 0.16);
+  --dark-color-hairline: oklch(0.8 0.06 272 / 0.09);
+  --dark-color-rim: oklch(0.9 0.04 272 / 0.08);
+  --dark-shadow-card:
+    0 1px 1px oklch(0.08 0.03 272 / 0.4),
+    0 10px 28px -14px oklch(0.08 0.03 272 / 0.7);
+
+  --radius-group: 10px;
+  --radius-control: 7px;
+  --glow-strength: 0.7;
+  --font-display:
+    "Iowan Old Style", Charter, "Bitstream Charter", Cambria, Georgia, serif;
+
+  --dark-ov-bg: linear-gradient(
+    180deg,
+    oklch(0.21 0.038 272 / 0.9),
+    oklch(0.155 0.03 272 / 0.93)
+  );
+  --dark-ov-sheen: radial-gradient(
+    120% 70% at 50% -30%,
+    oklch(0.9 0.05 272 / 0.1),
+    transparent 62%
+  );
+  --dark-ov-edge: oklch(0.85 0.06 272 / 0.1);
+  --dark-ov-rim: oklch(0.92 0.05 272 / 0.16);
+  --dark-ov-keyline: oklch(0.05 0.02 272 / 0.5);
+  --dark-ov-shadow:
+    0 6px 16px -6px oklch(0.05 0.03 272 / 0.55),
+    0 16px 32px -14px oklch(0.05 0.03 272 / 0.5);
+  --dark-ov-text: oklch(0.96 0.014 85);
+  --dark-ov-text-t: oklch(0.96 0.014 85 / 0.5);
+  --dark-ov-muted: oklch(0.76 0.02 85);
+  --dark-ov-hair: oklch(0.9 0.04 272 / 0.1);
+  --dark-ov-hair-hover: oklch(0.9 0.04 272 / 0.18);
+
+  --light-ov-bg: linear-gradient(
+    180deg,
+    oklch(0.99 0.007 85 / 0.96),
+    oklch(0.97 0.01 85 / 0.96)
+  );
+  --light-ov-sheen: none;
+  --light-ov-edge: oklch(0.28 0.05 272 / 0.12);
+  --light-ov-rim: oklch(1 0 0 / 0.8);
+  --light-ov-keyline: oklch(0.28 0.05 272 / 0.1);
+  --light-ov-inset: 0 0 0 0 transparent;
+  --light-ov-shadow:
+    0 6px 16px -8px oklch(0.28 0.05 272 / 0.22),
+    0 16px 32px -14px oklch(0.28 0.05 272 / 0.2);
+  --light-ov-text: oklch(0.22 0.05 272);
+  --light-ov-text-t: oklch(0.22 0.05 272 / 0.45);
+  --light-ov-muted: oklch(0.45 0.04 272);
+  --light-ov-hair: oklch(0.28 0.05 272 / 0.08);
+  --light-ov-hair-hover: oklch(0.28 0.05 272 / 0.15);
+  --light-ov-viz: var(--accent-color-light);
+
+  --ov-font: var(--font-display);
+  --ov-font-size: 15.5px;
+  --reveal-blur: 3px;
+  --reveal-rise: 0em;
+  --reveal-dur: 480ms;
+}
+
+/* Studio: tactile warm graphite. Solid surfaces, bevelled controls, no glow,
+   monospaced overlay timer. */
+:root[data-surface="studio"] {
+  --light-color-text: oklch(0.235 0.01 60);
+  --light-color-background: oklch(0.925 0.006 75);
+  --light-color-background-sidebar: oklch(0.9 0.007 75);
+  --light-color-background-raised: oklch(0.962 0.005 75);
+  --light-color-control: oklch(0.985 0.004 75);
+  --light-color-elevated: oklch(0.985 0.004 75);
+  --light-color-border: oklch(0.3 0.012 60 / 0.2);
+  --light-color-hairline: oklch(0.3 0.012 60 / 0.11);
+  --light-color-rim: oklch(1 0 0);
+  --light-shadow-card:
+    0 1px 0 oklch(0.3 0.012 60 / 0.12),
+    0 2px 6px -2px oklch(0.3 0.012 60 / 0.16);
+
+  --dark-color-text: oklch(0.94 0.008 80);
+  --dark-color-background: oklch(0.205 0.006 60);
+  --dark-color-background-sidebar: oklch(0.178 0.006 60);
+  --dark-color-background-raised: oklch(0.24 0.007 60);
+  --dark-color-control: oklch(0.29 0.008 60);
+  --dark-color-elevated: oklch(0.27 0.008 60);
+  --dark-color-border: oklch(0 0 0 / 0.5);
+  --dark-color-hairline: oklch(0 0 0 / 0.32);
+  --dark-color-rim: oklch(1 0 0 / 0.07);
+  --dark-shadow-card:
+    0 1px 0 oklch(0 0 0 / 0.4), 0 4px 10px -4px oklch(0 0 0 / 0.5);
+
+  --radius-group: 10px;
+  --radius-control: 7px;
+  --glow-strength: 0;
+  --control-bevel:
+    inset 0 1px 0 var(--color-rim), inset 0 -1px 0 oklch(0 0 0 / 0.18),
+    0 1px 2px oklch(0 0 0 / 0.25);
+
+  --dark-ov-bg: linear-gradient(
+    180deg,
+    oklch(0.235 0.007 60),
+    oklch(0.235 0.007 60)
+  );
+  --dark-ov-sheen: none;
+  --dark-ov-edge: oklch(0 0 0 / 0.55);
+  --dark-ov-rim: oklch(1 0 0 / 0.09);
+  --dark-ov-keyline: oklch(0 0 0 / 0.3);
+  --dark-ov-inset: inset 0 -1px 0 oklch(0 0 0 / 0.35);
+  --dark-ov-shadow:
+    0 1px 0 oklch(0 0 0 / 0.4), 0 8px 18px -8px oklch(0 0 0 / 0.55);
+  --dark-ov-text: oklch(0.95 0.008 80);
+  --dark-ov-text-t: oklch(0.95 0.008 80 / 0.5);
+  --dark-ov-muted: oklch(0.72 0.01 70);
+  --dark-ov-hair: oklch(1 0 0 / 0.07);
+  --dark-ov-hair-hover: oklch(1 0 0 / 0.14);
+
+  --light-ov-bg: linear-gradient(
+    180deg,
+    oklch(0.97 0.004 75),
+    oklch(0.97 0.004 75)
+  );
+  --light-ov-sheen: none;
+  --light-ov-edge: oklch(0.3 0.012 60 / 0.22);
+  --light-ov-rim: oklch(1 0 0);
+  --light-ov-keyline: oklch(0.3 0.012 60 / 0.08);
+  --light-ov-inset: inset 0 -1px 0 oklch(0.3 0.012 60 / 0.12);
+  --light-ov-shadow:
+    0 1px 0 oklch(0.3 0.012 60 / 0.15),
+    0 8px 18px -8px oklch(0.3 0.012 60 / 0.3);
+  --light-ov-text: oklch(0.235 0.01 60);
+  --light-ov-text-t: oklch(0.235 0.01 60 / 0.45);
+  --light-ov-muted: oklch(0.47 0.01 60);
+  --light-ov-hair: oklch(0.3 0.012 60 / 0.08);
+  --light-ov-hair-hover: oklch(0.3 0.012 60 / 0.15);
+  --light-ov-viz: var(--accent-color-light);
+
+  --ov-timer-font: var(--font-mono);
+  --reveal-blur: 0px;
+  --reveal-rise: 0.12em;
+  --reveal-dur: 200ms;
+}
+
+/* Classic: the pre-refresh flat palette, kept as an escape hatch. */
+:root[data-surface="classic"] {
+  --light-color-text: oklch(0.205 0.018 250);
+  --light-color-background: oklch(0.985 0.004 240);
+  --light-color-background-raised: oklch(0.998 0.002 240);
+  --light-color-background-sidebar: oklch(0.955 0.008 242);
+  --light-color-control: oklch(0.94 0.01 242);
+  --light-color-elevated: oklch(0.998 0.002 240);
+  --light-color-border: oklch(0.82 0.012 245);
+  --light-color-hairline: color-mix(
+    in oklch,
+    oklch(0.82 0.012 245) 50%,
+    transparent
+  );
+  --light-color-rim: transparent;
+  --light-shadow-card: 0 0 0 0 transparent;
+
+  --dark-color-text: oklch(0.955 0.006 240);
+  --dark-color-background: oklch(0.205 0.012 250);
+  --dark-color-background-raised: oklch(0.235 0.014 250);
+  --dark-color-background-sidebar: oklch(0.17 0.012 250);
+  --dark-color-control: oklch(0.27 0.014 250);
+  --dark-color-elevated: oklch(0.235 0.014 250);
+  --dark-color-border: oklch(0.37 0.014 250);
+  --dark-color-hairline: color-mix(
+    in oklch,
+    oklch(0.37 0.014 250) 50%,
+    transparent
+  );
+  --dark-color-rim: transparent;
+  --dark-shadow-card: 0 0 0 0 transparent;
+
+  --color-mid-gray: oklch(0.56 0.012 250);
+  --radius-group: 12px;
+  --radius-control: 8px;
+  --glow-strength: 0;
+  --font-ui: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+
+  --light-ov-bg: linear-gradient(
+    color-mix(in srgb, oklch(0.985 0.004 240) 98%, transparent),
+    color-mix(in srgb, oklch(0.985 0.004 240) 98%, transparent)
+  );
+  --light-ov-sheen: none;
+  --light-ov-edge: color-mix(in srgb, oklch(0.56 0.012 250) 22%, transparent);
+  --light-ov-rim: transparent;
+  --light-ov-keyline: transparent;
+  --light-ov-inset: 0 0 0 0 transparent;
+  --light-ov-shadow: 0 0 0 0 transparent;
+  --light-ov-text: color-mix(in srgb, oklch(0.205 0.018 250) 92%, transparent);
+  --light-ov-text-t: color-mix(
+    in srgb,
+    oklch(0.205 0.018 250) 60%,
+    transparent
+  );
+  --light-ov-muted: oklch(0.5 0.01 250);
+  --light-ov-hair: color-mix(in srgb, oklch(0.56 0.012 250) 12%, transparent);
+  --light-ov-hair-hover: color-mix(
+    in srgb,
+    var(--accent-fill-light) 16%,
+    transparent
+  );
+  --light-ov-viz: var(--accent-color-light);
+
+  --dark-ov-bg: linear-gradient(
+    color-mix(in srgb, oklch(0.205 0.012 250) 98%, transparent),
+    color-mix(in srgb, oklch(0.205 0.012 250) 98%, transparent)
+  );
+  --dark-ov-sheen: none;
+  --dark-ov-edge: color-mix(in srgb, oklch(0.955 0.006 240) 12%, transparent);
+  --dark-ov-rim: transparent;
+  --dark-ov-keyline: transparent;
+  --dark-ov-inset: 0 0 0 0 transparent;
+  --dark-ov-shadow: 0 0 0 0 transparent;
+  --dark-ov-text: color-mix(in srgb, oklch(0.955 0.006 240) 92%, transparent);
+  --dark-ov-text-t: color-mix(in srgb, oklch(0.955 0.006 240) 60%, transparent);
+  --dark-ov-muted: oklch(0.7 0.01 250);
+  --dark-ov-hair: color-mix(in srgb, oklch(0.955 0.006 240) 8%, transparent);
+  --dark-ov-hair-hover: color-mix(
+    in srgb,
+    var(--accent-color-dark) 20%,
+    transparent
+  );
+  --dark-ov-viz: var(--accent-color-dark);
+
+  --reveal-blur: 0px;
+  --reveal-rise: 0em;
+  --reveal-dur: 220ms;
+}
+
+/* ======================================================================
+   Accents — sources only. `--accent-on-*` is the text drawn on a filled
+   accent, chosen per accent so primary buttons keep readable contrast.
+   ====================================================================== */
 :root[data-accent="violet"] {
   --accent-color-light: oklch(0.6 0.17 295);
   --accent-color-dark: oklch(0.75 0.13 295);
@@ -84,63 +637,36 @@
   --accent-fill-dark: oklch(0.67 0.15 15);
 }
 
+/* Amber's dark-mode fill is too light for white text, so it takes dark
+   on-accent text; the light fill is deepened slightly for white text. */
 :root[data-accent="amber"] {
   --accent-color-light: oklch(0.65 0.15 75);
   --accent-color-dark: oklch(0.8 0.13 82);
-  --accent-fill-light: oklch(0.59 0.15 70);
+  --accent-fill-light: oklch(0.56 0.14 68);
   --accent-fill-dark: oklch(0.7 0.14 78);
+  --accent-on-dark: oklch(0.2 0.03 70);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-text: var(--dark-color-text);
-    --color-background: var(--dark-color-background);
-    --color-logo-primary: var(--dark-color-logo-primary);
-    --color-logo-stroke: var(--dark-color-logo-stroke);
-    --color-warning: var(--dark-color-warning);
-    --color-error: var(--dark-color-error);
-    --color-background-ui: var(--accent-fill-dark);
-    --color-background-raised: var(--dark-color-background-raised);
-    --color-background-sidebar: var(--dark-color-background-sidebar);
-    --color-control: var(--dark-color-control);
-    --color-border: var(--dark-color-border);
-  }
+/* Platinum: pure black-and-white. With Obsidian it is the monochrome look. */
+:root[data-accent="platinum"] {
+  --accent-color-light: oklch(0.36 0.008 265);
+  --accent-color-dark: oklch(0.93 0.004 265);
+  --accent-fill-light: oklch(0.24 0.006 265);
+  --accent-fill-dark: oklch(0.95 0.003 265);
+  --accent-on-dark: oklch(0.17 0.004 265);
 }
 
-/*
- * Explicit theme override, driven by the `theme` setting via
- * `document.documentElement.dataset.theme`. When set, the higher-specificity
- * attribute selectors win over the `prefers-color-scheme` media query above,
- * so a user can keep LocalDictate light or dark regardless of the OS setting.
- * `system` (or no attribute) leaves the OS in charge.
- *
- * Lives here (not in App.css) so every window that imports the shared palette —
- * the settings window and the recording overlay alike — honours the override.
- */
-:root[data-theme="light"] {
-  --color-text: var(--light-color-text);
-  --color-background: var(--light-color-background);
-  --color-logo-primary: var(--light-color-logo-primary);
-  --color-logo-stroke: var(--light-color-logo-stroke);
-  --color-warning: var(--light-color-warning);
-  --color-error: var(--light-color-error);
-  --color-background-ui: var(--accent-fill-light);
-  --color-background-raised: var(--light-color-background-raised);
-  --color-background-sidebar: var(--light-color-background-sidebar);
-  --color-control: var(--light-color-control);
-  --color-border: var(--light-color-border);
+:root[data-accent="lime"] {
+  --accent-color-light: oklch(0.58 0.16 132);
+  --accent-color-dark: oklch(0.87 0.19 128);
+  --accent-fill-light: oklch(0.5 0.15 138);
+  --accent-fill-dark: oklch(0.85 0.2 128);
+  --accent-on-dark: oklch(0.2 0.04 130);
 }
 
-:root[data-theme="dark"] {
-  --color-text: var(--dark-color-text);
-  --color-background: var(--dark-color-background);
-  --color-logo-primary: var(--dark-color-logo-primary);
-  --color-logo-stroke: var(--dark-color-logo-stroke);
-  --color-warning: var(--dark-color-warning);
-  --color-error: var(--dark-color-error);
-  --color-background-ui: var(--accent-fill-dark);
-  --color-background-raised: var(--dark-color-background-raised);
-  --color-background-sidebar: var(--dark-color-background-sidebar);
-  --color-control: var(--dark-color-control);
-  --color-border: var(--dark-color-border);
+:root[data-accent="coral"] {
+  --accent-color-light: oklch(0.62 0.17 38);
+  --accent-color-dark: oklch(0.77 0.14 40);
+  --accent-fill-light: oklch(0.56 0.18 36);
+  --accent-fill-dark: oklch(0.71 0.16 38);
 }

@@ -45,6 +45,22 @@ async changeThemeAccentSetting(accent: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeSurfaceStyleSetting(style: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_surface_style_setting", { style }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeOverlayVisualizerSetting(visualizer: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_overlay_visualizer_setting", { visualizer }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeUiFontSizeSetting(size: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_ui_font_size_setting", { size }) };
@@ -1023,7 +1039,7 @@ whats_new_last_seen_version?: string; selected_model?: string; onboarding_comple
  * Which input channel to use on the selected microphone device.
  * None means "average all channels" (original behavior).
  */
-selected_channel?: number | null; clamshell_microphone?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; post_process_cli_executable?: string; post_process_cli_arguments?: string; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; theme_accent?: ThemeAccent; ui_font_size?: UiFontSize; widget_animation?: WidgetAnimation;
+selected_channel?: number | null; clamshell_microphone?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; post_process_cli_executable?: string; post_process_cli_arguments?: string; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; theme_accent?: ThemeAccent; surface_style?: SurfaceStyle; overlay_visualizer?: OverlayVisualizer; ui_font_size?: UiFontSize; widget_animation?: WidgetAnimation;
 /**
  * Selected visual/preset pack. Underlying appearance and post-processing
  * settings remain independently editable after applying it.
@@ -1204,7 +1220,16 @@ export type Theme = "system" | "light" | "dark"
  * neutral light/dark palettes stay unchanged so this remains a restrained
  * product theme rather than recoloring every surface.
  */
-export type ThemeAccent = "blue" | "violet" | "teal" | "rose" | "amber"
+export type ThemeAccent = "blue" | "violet" | "teal" | "rose" | "amber" | "platinum" | "lime" | "coral"
+/**
+ * Visual surface preset shared across the settings window and the Classic
+ * recording overlay. `Obsidian` is the translucent-black default.
+ */
+export type SurfaceStyle = "obsidian" | "frost" | "ink" | "studio" | "classic"
+/**
+ * Audio visualizer style rendered inside the Classic recording overlay.
+ */
+export type OverlayVisualizer = "bars" | "wave" | "orb" | "dots"
 export type ThemeOverlayAnchor = "top-left" | "top-center" | "top-right" | "center-left" | "center" | "center-right" | "bottom-left" | "bottom-center" | "bottom-right"
 export type ThemeOverlayManifest = { renderer: ThemeRenderer; width: number; height: number; anchor: ThemeOverlayAnchor; pointerMode: ThemePointerMode; config?: JsonValue }
 export type ThemePackInfo = { manifest: ThemePackManifest;

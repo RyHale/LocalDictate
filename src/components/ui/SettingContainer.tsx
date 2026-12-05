@@ -48,16 +48,16 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   };
 
   const containerClasses = grouped
-    ? "px-4 py-3.5"
-    : "rounded-xl bg-background-raised px-4 py-3.5";
+    ? "px-4 py-3"
+    : "rounded-[var(--radius-group)] border border-hairline bg-background-raised px-4 py-3 shadow-[inset_0_1px_0_var(--color-rim),var(--shadow-card)]";
 
   if (layout === "stacked") {
     if (descriptionMode === "tooltip") {
       return (
         <div className={containerClasses}>
-          <div className="flex items-center gap-2 mb-2">
+          <div className="mb-2 flex items-center gap-2">
             <h3
-              className={`text-sm font-medium ${disabled ? "opacity-50" : ""}`}
+              className={`text-[13.5px] font-medium ${disabled ? "opacity-50" : ""}`}
             >
               {title}
             </h3>
@@ -106,11 +106,15 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
 
     return (
       <div className={containerClasses}>
-        <div className="mb-2">
-          <h3 className={`text-sm font-medium ${disabled ? "opacity-50" : ""}`}>
+        <div className="mb-2.5">
+          <h3
+            className={`text-[13.5px] font-medium ${disabled ? "opacity-50" : ""}`}
+          >
             {title}
           </h3>
-          <p className={`text-sm ${disabled ? "opacity-50" : ""}`}>
+          <p
+            className={`mt-0.5 text-xs text-text/55 ${disabled ? "opacity-50" : ""}`}
+          >
             {description}
           </p>
         </div>
@@ -121,8 +125,8 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
 
   // Horizontal layout (default)
   const horizontalContainerClasses = grouped
-    ? "flex items-center justify-between gap-5 min-h-14 px-4 py-3"
-    : "flex items-center justify-between gap-5 min-h-14 rounded-xl bg-background-raised px-4 py-3";
+    ? "flex items-center justify-between gap-5 min-h-[52px] px-4 py-3"
+    : "flex items-center justify-between gap-5 min-h-[52px] rounded-[var(--radius-group)] border border-hairline bg-background-raised px-4 py-3 shadow-[inset_0_1px_0_var(--color-rim),var(--shadow-card)]";
 
   if (descriptionMode === "tooltip") {
     return (
@@ -130,7 +134,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
         <div className="max-w-2/3">
           <div className="flex items-center gap-2">
             <h3
-              className={`text-sm font-medium ${disabled ? "opacity-50" : ""}`}
+              className={`text-[13.5px] font-medium ${disabled ? "opacity-50" : ""}`}
             >
               {title}
             </h3>
@@ -181,10 +185,14 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   return (
     <div className={horizontalContainerClasses}>
       <div className="max-w-2/3">
-        <h3 className={`text-sm font-medium ${disabled ? "opacity-50" : ""}`}>
+        <h3
+          className={`text-[13.5px] font-medium ${disabled ? "opacity-50" : ""}`}
+        >
           {title}
         </h3>
-        <p className={`text-sm ${disabled ? "opacity-50" : ""}`}>
+        <p
+          className={`mt-0.5 text-xs text-text/55 ${disabled ? "opacity-50" : ""}`}
+        >
           {description}
         </p>
       </div>

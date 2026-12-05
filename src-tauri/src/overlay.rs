@@ -42,16 +42,17 @@ tauri_panel! {
 // where the card sits — only OVERLAY_TOP_OFFSET / OVERLAY_BOTTOM_OFFSET do. Keep
 // these in sync with the CSS card geometry.
 //
-// Compact overlay (Minimal / transcribing / processing): the 40h pill animates
-// width from 172 (--ov-rest-w) to 216 (--ov-work-w) and expands from center, so
-// the window must fit the widest state plus a little slack.
-const OVERLAY_WIDTH: f64 = 256.0;
-const OVERLAY_HEIGHT: f64 = 46.0;
+// Compact overlay (Minimal / transcribing / processing): the 38h pill animates
+// width from 164 (--ov-rest-w) to 208 (--ov-work-w) and expands from center,
+// padded inside the transparent native window (20px horizontal, 12px top, 36px
+// bottom) so soft shadows never clip.
+const OVERLAY_WIDTH: f64 = 248.0;
+const OVERLAY_HEIGHT: f64 = 86.0;
 
-// Idle native bounds hug the 52x28 ready card. Keeping the transparent hit area
-// small matters because this window remains visible whenever LocalDictate is on.
-const OVERLAY_IDLE_WIDTH: f64 = 72.0;
-const OVERLAY_IDLE_HEIGHT: f64 = 36.0;
+// Idle native bounds wrap the 48x22 ready capsule with shadow breathing room.
+// Idle is click-through, so the transparent padding does not intercept clicks.
+const OVERLAY_IDLE_WIDTH: f64 = 88.0;
+const OVERLAY_IDLE_HEIGHT: f64 = 70.0;
 
 // A themed canvas remains click-through exactly as its manifest requests. A
 // separate, deliberately tiny native window is the only interactive drag
@@ -85,9 +86,9 @@ fn should_accept_theme_drag_move(primary_pointer_down: bool) -> bool {
     primary_pointer_down
 }
 
-// Actual is 394x118, just a little extra
-const OVERLAY_STREAM_WIDTH: f64 = 400.0;
-const OVERLAY_STREAM_HEIGHT: f64 = 120.0;
+// Expanded Live card (400w + 40px horizontal pad, up to ~128h + 48px vertical pad)
+const OVERLAY_STREAM_WIDTH: f64 = 440.0;
+const OVERLAY_STREAM_HEIGHT: f64 = 176.0;
 
 fn classic_overlay_dimensions(state: &str) -> (f64, f64) {
     match state {
@@ -305,6 +306,24 @@ const OVERLAY_BOTTOM_OFFSET: f64 = 40.0;
 
 const OVERLAY_HORIZONTAL_OFFSET: f64 = 12.0;
 
+// CSS stage padding reserved inside the Classic overlay window for ambient
+// shadows (matches `.ov-stage` padding in RecordingOverlay.css). Shrinking the
+// native window offset by these values keeps the visible card anchored at the
+// exact same screen offset while letting shadows extend cleanly.
+const CLASSIC_OVERLAY_TOP_PAD: f64 = 4.0;
+const CLASSIC_OVERLAY_BOTTOM_PAD: f64 = 36.0;
+
+fn window_edge_offsets(has_theme: bool) -> (f64, f64) {
+    if has_theme {
+        (OVERLAY_TOP_OFFSET, OVERLAY_BOTTOM_OFFSET)
+    } else {
+        (
+            (OVERLAY_TOP_OFFSET - CLASSIC_OVERLAY_TOP_PAD).max(0.0),
+            (OVERLAY_BOTTOM_OFFSET - CLASSIC_OVERLAY_BOTTOM_PAD).max(0.0),
+        )
+    }
+}
+
 fn classic_overlay_anchor(position: OverlayPosition) -> ThemeOverlayAnchor {
     match position {
         OverlayPosition::Top => ThemeOverlayAnchor::TopCenter,
@@ -355,7 +374,12 @@ fn overlay_anchor(app_handle: &AppHandle) -> ThemeOverlayAnchor {
 /// commits anchor and margin changes itself, including while the surface is
 /// mapped, so changing position does not require a manual hide/show cycle.
 #[cfg(target_os = "linux")]
-fn configure_layer_shell_position(gtk_window: &gtk::ApplicationWindow, anchor: ThemeOverlayAnchor) {
+fn configure_layer_shell_position(
+    gtk_window: &gtk::ApplicationWindow,
+    anchor: ThemeOverlayAnchor,
+    has_theme: bool,
+) {
+    let (top_offset, bottom_offset) = window_edge_offsets(has_theme);
     for edge in [Edge::Top, Edge::Right, Edge::Bottom, Edge::Left] {
         gtk_window.set_anchor(edge, false);
         gtk_window.set_layer_shell_margin(edge, 0);
@@ -366,13 +390,13 @@ fn configure_layer_shell_position(gtk_window: &gtk::ApplicationWindow, anchor: T
         | ThemeOverlayAnchor::TopCenter
         | ThemeOverlayAnchor::TopRight => {
             gtk_window.set_anchor(Edge::Top, true);
-            gtk_window.set_layer_shell_margin(Edge::Top, OVERLAY_TOP_OFFSET.round() as i32);
+            gtk_window.set_layer_shell_margin(Edge::Top, top_offset.round() as i32);
         }
         ThemeOverlayAnchor::BottomLeft
         | ThemeOverlayAnchor::BottomCenter
         | ThemeOverlayAnchor::BottomRight => {
             gtk_window.set_anchor(Edge::Bottom, true);
-            gtk_window.set_layer_shell_margin(Edge::Bottom, OVERLAY_BOTTOM_OFFSET.round() as i32);
+            gtk_window.set_layer_shell_margin(Edge::Bottom, bottom_offset.round() as i32);
         }
         ThemeOverlayAnchor::CenterLeft
         | ThemeOverlayAnchor::Center
@@ -408,12 +432,13 @@ fn configure_layer_shell_position(gtk_window: &gtk::ApplicationWindow, anchor: T
 fn configure_layer_shell_surface(
     gtk_window: &gtk::ApplicationWindow,
     anchor: ThemeOverlayAnchor,
+    has_theme: bool,
     width: f64,
     height: f64,
 ) {
     use gtk::prelude::{GtkWindowExt, WidgetExt};
 
-    configure_layer_shell_position(gtk_window, anchor);
+    configure_layer_shell_position(gtk_window, anchor, has_theme);
 
     gtk_window.set_size_request(
         width.round().max(1.0) as i32,
@@ -458,8 +483,10 @@ fn init_gtk_layer_shell(overlay_window: &tauri::webview::WebviewWindow) -> bool 
         gtk_window.set_exclusive_zone(0);
 
         let anchor = overlay_anchor(overlay_window.app_handle());
+        let has_theme =
+            crate::theme_packs::active_overlay_window_config(overlay_window.app_handle()).is_some();
         let (width, height) = overlay_dimensions(overlay_window.app_handle(), "idle");
-        configure_layer_shell_surface(&gtk_window, anchor, width, height);
+        configure_layer_shell_surface(&gtk_window, anchor, has_theme, width, height);
 
         let initialized = gtk_window.is_layer_window();
         LAYER_SHELL_ACTIVE.store(initialized, Ordering::SeqCst);
@@ -700,6 +727,9 @@ fn calculate_overlay_position(
     #[cfg(not(target_os = "macos"))]
     let bottom = monitor_y + monitor_height;
 
+    let has_theme = crate::theme_packs::active_overlay_window_config(app_handle).is_some();
+    let (top_offset, bottom_offset) = window_edge_offsets(has_theme);
+
     Some(logical_overlay_origin(
         monitor_x,
         monitor_y,
@@ -709,9 +739,12 @@ fn calculate_overlay_position(
         width,
         height,
         overlay_anchor(app_handle),
+        top_offset,
+        bottom_offset,
     ))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn logical_overlay_origin(
     monitor_x: f64,
     monitor_y: f64,
@@ -721,6 +754,8 @@ fn logical_overlay_origin(
     width: f64,
     height: f64,
     anchor: ThemeOverlayAnchor,
+    top_offset: f64,
+    bottom_offset: f64,
 ) -> (f64, f64) {
     let x = match anchor {
         ThemeOverlayAnchor::TopLeft
@@ -738,13 +773,13 @@ fn logical_overlay_origin(
     let y = match anchor {
         ThemeOverlayAnchor::TopLeft
         | ThemeOverlayAnchor::TopCenter
-        | ThemeOverlayAnchor::TopRight => monitor_y + OVERLAY_TOP_OFFSET,
+        | ThemeOverlayAnchor::TopRight => monitor_y + top_offset,
         ThemeOverlayAnchor::CenterLeft
         | ThemeOverlayAnchor::Center
         | ThemeOverlayAnchor::CenterRight => monitor_y + (monitor_height - height) / 2.0,
         ThemeOverlayAnchor::BottomLeft
         | ThemeOverlayAnchor::BottomCenter
-        | ThemeOverlayAnchor::BottomRight => bottom - height - OVERLAY_BOTTOM_OFFSET,
+        | ThemeOverlayAnchor::BottomRight => bottom - height - bottom_offset,
     };
     (x, y)
 }
@@ -773,7 +808,9 @@ fn windows_overlay_bounds(
     logical_width: f64,
     logical_height: f64,
     anchor: ThemeOverlayAnchor,
+    has_theme: bool,
 ) -> (i32, i32, i32, i32) {
+    let (top_offset, bottom_offset) = window_edge_offsets(has_theme);
     let width = (logical_width * scale).round().max(1.0) as i32;
     let height = (logical_height * scale).round().max(1.0) as i32;
     let x = match anchor {
@@ -798,7 +835,7 @@ fn windows_overlay_bounds(
         ThemeOverlayAnchor::TopLeft
         | ThemeOverlayAnchor::TopCenter
         | ThemeOverlayAnchor::TopRight => {
-            (monitor_position.y as f64 + OVERLAY_TOP_OFFSET * scale).round() as i32
+            (monitor_position.y as f64 + top_offset * scale).round() as i32
         }
         ThemeOverlayAnchor::CenterLeft
         | ThemeOverlayAnchor::Center
@@ -810,7 +847,7 @@ fn windows_overlay_bounds(
         | ThemeOverlayAnchor::BottomRight => (monitor_position.y as f64
             + monitor_size.height as f64
             - height as f64
-            - OVERLAY_BOTTOM_OFFSET * scale)
+            - bottom_offset * scale)
             .round() as i32,
     };
 
@@ -842,6 +879,7 @@ fn place_windows_overlay(
         logical_width,
         logical_height,
         overlay_anchor(app_handle),
+        theme.is_some(),
     );
     let origin = resolved_overlay_origin(
         theme.is_some(),
@@ -1160,8 +1198,11 @@ fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str, notify_fronte
         #[cfg(target_os = "linux")]
         let shown_with_layer_shell = if LAYER_SHELL_ACTIVE.load(Ordering::SeqCst) {
             let anchor = overlay_anchor(app_handle);
+            let has_theme = crate::theme_packs::active_overlay_window_config(app_handle).is_some();
             match overlay_window.gtk_window() {
-                Ok(gtk_window) => configure_layer_shell_surface(&gtk_window, anchor, width, height),
+                Ok(gtk_window) => {
+                    configure_layer_shell_surface(&gtk_window, anchor, has_theme, width, height)
+                }
                 Err(error) => log::error!("Failed to access GTK overlay window: {error}"),
             }
             let _ = overlay_window.show();
@@ -1327,8 +1368,9 @@ fn update_overlay_position_on_main(app_handle: &AppHandle) {
         #[cfg(target_os = "linux")]
         if LAYER_SHELL_ACTIVE.load(Ordering::SeqCst) {
             let anchor = overlay_anchor(app_handle);
+            let has_theme = crate::theme_packs::active_overlay_window_config(app_handle).is_some();
             match overlay_window.gtk_window() {
-                Ok(gtk_window) => configure_layer_shell_position(&gtk_window, anchor),
+                Ok(gtk_window) => configure_layer_shell_position(&gtk_window, anchor, has_theme),
                 Err(error) => log::error!("Failed to access GTK overlay window: {error}"),
             }
             return;
@@ -1715,7 +1757,18 @@ mod tests {
     #[test]
     fn custom_anchor_controls_both_axes() {
         let origin = |anchor| {
-            logical_overlay_origin(100.0, 50.0, 1000.0, 800.0, 850.0, 200.0, 100.0, anchor)
+            logical_overlay_origin(
+                100.0,
+                50.0,
+                1000.0,
+                800.0,
+                850.0,
+                200.0,
+                100.0,
+                anchor,
+                OVERLAY_TOP_OFFSET,
+                OVERLAY_BOTTOM_OFFSET,
+            )
         };
         assert_eq!(origin(ThemeOverlayAnchor::TopLeft), (112.0, 54.0));
         assert_eq!(origin(ThemeOverlayAnchor::TopCenter), (500.0, 54.0));
@@ -1772,28 +1825,36 @@ mod tests {
         let monitor_position = PhysicalPosition::new(1920, 0);
         let monitor_size = PhysicalSize::new(3840, 2160);
 
-        assert_eq!(
-            windows_overlay_bounds(
-                monitor_position,
-                monitor_size,
-                1.5,
-                OVERLAY_WIDTH,
-                OVERLAY_HEIGHT,
-                ThemeOverlayAnchor::BottomCenter,
-            ),
-            (3648, 2031, 384, 69)
+        // Classic overlay shrinks its native offset by the CSS stage padding so
+        // the visible card keeps its exact screen position while shadows never clip.
+        let (x, y, w, h) = windows_overlay_bounds(
+            monitor_position,
+            monitor_size,
+            1.5,
+            OVERLAY_WIDTH,
+            OVERLAY_HEIGHT,
+            ThemeOverlayAnchor::BottomCenter,
+            false,
         );
+        assert_eq!((x, y, w, h), (3654, 2025, 372, 129));
+        // Visible card bottom = y + h - 36*1.5 = 2025 + 129 - 54 = 2100 = 2160 - 40*1.5
         assert_eq!(
-            windows_overlay_bounds(
-                monitor_position,
-                monitor_size,
-                1.5,
-                OVERLAY_WIDTH,
-                OVERLAY_HEIGHT,
-                ThemeOverlayAnchor::TopCenter,
-            ),
-            (3648, 6, 384, 69)
+            y + h - (CLASSIC_OVERLAY_BOTTOM_PAD * 1.5).round() as i32,
+            2100
         );
+
+        let (tx, ty, tw, th) = windows_overlay_bounds(
+            monitor_position,
+            monitor_size,
+            1.5,
+            OVERLAY_WIDTH,
+            OVERLAY_HEIGHT,
+            ThemeOverlayAnchor::TopCenter,
+            false,
+        );
+        assert_eq!((tx, ty, tw, th), (3654, 0, 372, 129));
+        // Visible card top = ty + 4*1.5 = 6 = 4*1.5
+        assert_eq!(ty + (CLASSIC_OVERLAY_TOP_PAD * 1.5).round() as i32, 6);
     }
 
     #[cfg(target_os = "windows")]
@@ -1807,8 +1868,9 @@ mod tests {
                 OVERLAY_STREAM_WIDTH,
                 OVERLAY_STREAM_HEIGHT,
                 ThemeOverlayAnchor::BottomCenter,
+                false,
             ),
-            (-1530, 1040, 500, 150)
+            (-1555, 1015, 550, 220)
         );
     }
 

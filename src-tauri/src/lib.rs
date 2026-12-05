@@ -635,6 +635,8 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_ptt_setting,
             shortcut::change_theme_setting,
             shortcut::change_theme_accent_setting,
+            shortcut::change_surface_style_setting,
+            shortcut::change_overlay_visualizer_setting,
             shortcut::change_ui_font_size_setting,
             shortcut::change_widget_animation_setting,
             shortcut::change_start_hidden_setting,

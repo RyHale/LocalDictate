@@ -153,6 +153,9 @@ const settingUpdaters: {
   app_language: (value) => commands.changeAppLanguageSetting(value as string),
   theme: (value) => commands.changeThemeSetting(value as string),
   theme_accent: (value) => commands.changeThemeAccentSetting(value as string),
+  surface_style: (value) => commands.changeSurfaceStyleSetting(value as string),
+  overlay_visualizer: (value) =>
+    commands.changeOverlayVisualizerSetting(value as string),
   ui_font_size: (value) => commands.changeUiFontSizeSetting(value as string),
   widget_animation: (value) =>
     commands.changeWidgetAnimationSetting(value as string),

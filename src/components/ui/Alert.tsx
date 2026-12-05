@@ -16,24 +16,24 @@ const variantStyles: Record<
   { container: string; icon: string; text: string }
 > = {
   error: {
-    container: "bg-red-500/10",
-    icon: "text-red-500",
-    text: "text-red-400",
+    container: "bg-error/10 border border-error/25",
+    icon: "text-error",
+    text: "text-text/85",
   },
   warning: {
-    container: "bg-yellow-500/10",
-    icon: "text-yellow-500",
-    text: "text-yellow-400",
+    container: "bg-warning/10 border border-warning/25",
+    icon: "text-warning",
+    text: "text-text/85",
   },
   info: {
-    container: "bg-blue-500/10",
-    icon: "text-blue-500",
-    text: "text-blue-400",
+    container: "bg-logo-primary/10 border border-logo-primary/20",
+    icon: "text-logo-primary",
+    text: "text-text/80",
   },
   success: {
-    container: "bg-green-500/10",
-    icon: "text-green-500",
-    text: "text-green-400",
+    container: "bg-emerald-500/10 border border-emerald-500/25",
+    icon: "text-emerald-400",
+    text: "text-text/85",
   },
 };
 
@@ -55,10 +55,10 @@ export const Alert: React.FC<AlertProps> = ({
 
   return (
     <div
-      className={`flex items-start gap-3 p-4 ${styles.container} ${contained ? "" : "rounded-lg"} ${className}`}
+      className={`flex items-start gap-3 px-3.5 py-3 ${styles.container} ${contained ? "" : "rounded-[var(--radius-control)]"} ${className}`}
     >
-      <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${styles.icon}`} />
-      <p className={`text-sm ${styles.text}`}>{children}</p>
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${styles.icon}`} />
+      <p className={`text-[13px] leading-relaxed ${styles.text}`}>{children}</p>
     </div>
   );
 };

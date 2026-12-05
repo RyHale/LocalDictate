@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export interface DropdownOption {
@@ -64,17 +65,24 @@ export const Dropdown: React.FC<DropdownProps> = ({
     <div className={`relative ${className}`} ref={dropdownRef}>
       <button
         type="button"
-        className={`grid min-h-9 min-w-[200px] w-full grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-transparent bg-control px-3 py-1.5 text-start text-sm font-medium transition-colors duration-150 focus-visible:border-logo-primary ${
+        style={{
+          boxShadow: isOpen
+            ? "var(--control-bevel), 0 0 0 3px color-mix(in oklch, var(--color-logo-primary) 18%, transparent)"
+            : "var(--control-bevel)",
+        }}
+        className={`grid h-8 min-w-[200px] w-full grid-cols-[1fr_auto] items-center gap-2 rounded-[var(--radius-control)] border bg-control px-3 text-start text-[13px] font-medium transition-[background-color,border-color,box-shadow] duration-150 ${
+          isOpen ? "border-logo-primary/45" : "border-hairline"
+        } ${
           disabled
             ? "opacity-50 cursor-not-allowed"
-            : "cursor-pointer hover:bg-logo-primary/10 hover:border-logo-primary/30"
+            : "cursor-pointer hover:bg-[color-mix(in_oklch,var(--color-control),var(--color-text)_4%)] hover:border-border"
         }`}
         onClick={handleToggle}
         disabled={disabled}
       >
         <span className="truncate">{selectedOption?.label || placeholder}</span>
         <svg
-          className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "transform rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 text-text/55 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -89,32 +97,47 @@ export const Dropdown: React.FC<DropdownProps> = ({
       </button>
       {isOpen && !disabled && (
         <div
-          className={`absolute left-0 right-0 z-50 max-h-60 overflow-y-auto rounded-lg border border-mid-gray/25 bg-background-raised shadow-xl ${
-            placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
+          style={{
+            backdropFilter: "var(--surface-filter)",
+            WebkitBackdropFilter: "var(--surface-filter)",
+          }}
+          className={`dropdown-menu-enter absolute left-0 right-0 z-50 max-h-60 overflow-y-auto rounded-xl border border-hairline bg-elevated p-1 shadow-[0_12px_32px_-8px_oklch(0_0_0/0.45),0_0_0_1px_oklch(0_0_0/0.18)] ${
+            placement === "top"
+              ? "bottom-full mb-1.5 origin-bottom"
+              : "top-full mt-1.5 origin-top"
           }`}
         >
           {options.length === 0 ? (
-            <div className="px-2 py-1 text-sm text-mid-gray">
+            <div className="px-2.5 py-1.5 text-xs text-text/50">
               {t("common.noOptionsFound")}
             </div>
           ) : (
-            options.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`w-full px-3 py-2 text-sm text-start hover:bg-logo-primary/10 transition-colors duration-150 ${
-                  selectedValue === option.value
-                    ? "bg-logo-primary/20 font-semibold"
-                    : ""
-                } ${option.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-                onClick={() => handleSelect(option.value)}
-                disabled={option.disabled}
-              >
-                <span className="whitespace-normal break-words">
-                  {option.label}
-                </span>
-              </button>
-            ))
+            options.map((option) => {
+              const isSelected = selectedValue === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`flex min-h-[30px] w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[13px] transition-colors duration-100 cursor-pointer ${
+                    isSelected
+                      ? "font-medium text-logo-primary bg-logo-primary/10"
+                      : "text-text/85 hover:bg-text/[0.06] hover:text-text"
+                  } ${option.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
+                  onClick={() => handleSelect(option.value)}
+                  disabled={option.disabled}
+                >
+                  <span className="whitespace-normal break-words">
+                    {option.label}
+                  </span>
+                  {isSelected && (
+                    <Check
+                      className="h-3.5 w-3.5 shrink-0 text-logo-primary"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })
           )}
         </div>
       )}

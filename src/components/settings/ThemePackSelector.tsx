@@ -209,10 +209,20 @@ export const ThemePackSelector: React.FC<ThemePackSelectorProps> = ({
               return (
                 <article
                   key={id}
-                  className={`overflow-hidden rounded-xl border bg-background transition-colors ${
+                  style={
                     pack.active
-                      ? "border-logo-primary ring-1 ring-logo-primary/30"
-                      : "border-mid-gray/15"
+                      ? {
+                          boxShadow:
+                            "0 0 0 2px var(--color-logo-primary), 0 0 0 5px color-mix(in oklch, var(--color-logo-primary) 16%, transparent)",
+                        }
+                      : {
+                          boxShadow: "inset 0 1px 0 var(--color-rim)",
+                        }
+                  }
+                  className={`overflow-hidden rounded-[var(--radius-control)] border bg-background/70 transition-[border-color,box-shadow,transform] duration-150 ${
+                    pack.active
+                      ? "border-transparent"
+                      : "border-hairline hover:border-border"
                   }`}
                 >
                   <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden bg-gradient-to-br from-logo-primary/10 via-background-raised to-logo-primary/5">
@@ -325,7 +335,7 @@ export const ThemePackSelector: React.FC<ThemePackSelectorProps> = ({
                       </ul>
                     </div>
 
-                    <div className="flex flex-wrap justify-end gap-2 border-t border-mid-gray/10 pt-3">
+                    <div className="flex flex-wrap justify-end gap-2 border-t border-hairline pt-3">
                       <Button
                         type="button"
                         variant={pack.active ? "secondary" : "primary"}

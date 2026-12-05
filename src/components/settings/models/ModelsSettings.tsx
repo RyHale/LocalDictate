@@ -361,7 +361,14 @@ export const ModelsSettings: React.FC = () => {
         </p>
       </div>
 
-      <section className="rounded-xl bg-background-raised px-4 py-3.5">
+      <section
+        className="rounded-[var(--radius-group)] border border-hairline bg-background-raised px-4 py-3.5"
+        style={{
+          boxShadow: "inset 0 1px 0 var(--color-rim), var(--shadow-card)",
+          backdropFilter: "var(--surface-filter)",
+          WebkitBackdropFilter: "var(--surface-filter)",
+        }}
+      >
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-logo-primary" />
           <div className="min-w-0 flex-1">
@@ -394,7 +401,14 @@ export const ModelsSettings: React.FC = () => {
       </section>
 
       {/* Search bar — filter the catalog by name or description */}
-      <section className="rounded-xl bg-background-raised p-4">
+      <section
+        className="rounded-[var(--radius-group)] border border-hairline bg-background-raised p-4"
+        style={{
+          boxShadow: "inset 0 1px 0 var(--color-rim), var(--shadow-card)",
+          backdropFilter: "var(--surface-filter)",
+          WebkitBackdropFilter: "var(--surface-filter)",
+        }}
+      >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold">
@@ -478,7 +492,7 @@ export const ModelsSettings: React.FC = () => {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t("settings.models.searchPlaceholder")}
-          className="w-full pl-9 pr-3 py-2 text-sm bg-mid-gray/10 border border-mid-gray/40 rounded-lg focus:outline-none focus:ring-1 focus:ring-logo-primary placeholder:text-text/40"
+          className="w-full rounded-[var(--radius-control)] border border-hairline bg-control py-2 pl-9 pr-3 text-[13px] transition-colors placeholder:text-text/40 focus:border-logo-primary/45 focus:outline-none focus:ring-2 focus:ring-logo-primary/20"
         />
       </div>
 
@@ -557,8 +571,8 @@ export const ModelsSettings: React.FC = () => {
                 </button>
 
                 {languageDropdownOpen && (
-                  <div className="absolute top-full right-0 mt-1 w-56 bg-background border border-mid-gray/80 rounded-lg shadow-lg z-50 overflow-hidden">
-                    <div className="p-2 border-b border-mid-gray/40">
+                  <div className="dropdown-menu-enter absolute right-0 top-full z-50 mt-1.5 w-56 origin-top overflow-hidden rounded-xl border border-hairline bg-elevated shadow-[0_12px_32px_-8px_oklch(0_0_0/0.45),0_0_0_1px_oklch(0_0_0/0.18)]">
+                    <div className="border-b border-hairline p-2">
                       <input
                         ref={languageSearchInputRef}
                         type="text"

@@ -22,9 +22,9 @@ use tauri::{AppHandle, Emitter, Manager};
 use crate::settings::APPLE_INTELLIGENCE_DEFAULT_MODEL_ID;
 use crate::settings::{
     self, get_settings, AutoSubmitKey, ClipboardHandling, KeyboardImplementation, LLMPrompt,
-    OverlayPosition, OverlayStyle, PasteMethod, ShortcutBinding, Theme, ThemeAccent, TypingTool,
-    UiFontSize, VadBackend, WidgetAnimation, APPLE_INTELLIGENCE_PROVIDER_ID, CODEX_CLI_PROVIDER_ID,
-    CUSTOM_CLI_PROVIDER_ID,
+    OverlayPosition, OverlayStyle, OverlayVisualizer, PasteMethod, ShortcutBinding, SurfaceStyle,
+    Theme, ThemeAccent, TypingTool, UiFontSize, VadBackend, WidgetAnimation,
+    APPLE_INTELLIGENCE_PROVIDER_ID, CODEX_CLI_PROVIDER_ID, CUSTOM_CLI_PROVIDER_ID,
 };
 use crate::tray;
 
@@ -567,6 +567,9 @@ pub fn change_theme_accent_setting(app: AppHandle, accent: String) -> Result<(),
         "teal" => ThemeAccent::Teal,
         "rose" => ThemeAccent::Rose,
         "amber" => ThemeAccent::Amber,
+        "platinum" => ThemeAccent::Platinum,
+        "lime" => ThemeAccent::Lime,
+        "coral" => ThemeAccent::Coral,
         other => {
             warn!("Invalid theme accent '{}', defaulting to blue", other);
             ThemeAccent::Blue
@@ -575,6 +578,41 @@ pub fn change_theme_accent_setting(app: AppHandle, accent: String) -> Result<(),
     settings.theme_accent = parsed;
     settings::write_settings(&app, settings);
     let _ = app.emit("theme-accent-changed", parsed);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_surface_style_setting(app: AppHandle, style: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    let parsed = match style.as_str() {
+        "obsidian" => SurfaceStyle::Obsidian,
+        "frost" => SurfaceStyle::Frost,
+        "ink" => SurfaceStyle::Ink,
+        "studio" => SurfaceStyle::Studio,
+        "classic" => SurfaceStyle::Classic,
+        other => return Err(format!("Invalid surface style: {other}")),
+    };
+    settings.surface_style = parsed;
+    settings::write_settings(&app, settings);
+    let _ = app.emit("surface-style-changed", parsed);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_overlay_visualizer_setting(app: AppHandle, visualizer: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    let parsed = match visualizer.as_str() {
+        "bars" => OverlayVisualizer::Bars,
+        "wave" => OverlayVisualizer::Wave,
+        "orb" => OverlayVisualizer::Orb,
+        "dots" => OverlayVisualizer::Dots,
+        other => return Err(format!("Invalid overlay visualizer: {other}")),
+    };
+    settings.overlay_visualizer = parsed;
+    settings::write_settings(&app, settings);
+    let _ = app.emit("overlay-visualizer-changed", parsed);
     Ok(())
 }
 

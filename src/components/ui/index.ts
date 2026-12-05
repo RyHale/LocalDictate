@@ -9,3 +9,6 @@ export { Textarea } from "./Textarea";
 export { Tooltip } from "./Tooltip";
 export { Button } from "./Button";
 export { Input } from "./Input";
+export { SegmentedControl } from "./SegmentedControl";
+export { SwatchPicker } from "./SwatchPicker";
+export { OptionCard } from "./OptionCard";

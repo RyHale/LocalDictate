@@ -48,7 +48,16 @@ const resolvedAssetUrl = z
     "Resolved assets must use an app-owned local URL",
   );
 const color = z.string().min(1).max(128);
-const themeAccent = z.enum(["blue", "violet", "teal", "rose", "amber"]);
+const themeAccent = z.enum([
+  "blue",
+  "violet",
+  "teal",
+  "rose",
+  "amber",
+  "platinum",
+  "lime",
+  "coral",
+]);
 
 export const ThemeLifecycleSchema = z.enum([
   "idle",

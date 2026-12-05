@@ -74,7 +74,7 @@
       },
       "breeze-asr": {
         "name": "Breeze ASR",
-        "description": "Optimisé pour le mandarin taïwanais. Prise en charge de l\u0027alternance codique."
+        "description": "Optimisé pour le mandarin taïwanais. Prise en charge de l'alternance codique."
       },
       "sense-voice-int8": {
         "name": "SenseVoice",
@@ -108,16 +108,16 @@
         "description": "Nécessaire pour entendre votre voix pour la transcription."
       },
       "accessibility": {
-        "title": "Accès à l\u0027accessibilité",
+        "title": "Accès à l'accessibilité",
         "description": "Nécessaire pour taper le texte transcrit dans vos applications."
       },
-      "grant": "Accorder l\u0027autorisation",
+      "grant": "Accorder l'autorisation",
       "granted": "Accordé",
       "waiting": "En attente...",
       "allGranted": "Tout est prêt !",
       "errors": {
         "checkFailed": "Échec de la vérification des autorisations. Veuillez réessayer.",
-        "requestFailed": "Échec de la demande d\u0027autorisation. Veuillez réessayer."
+        "requestFailed": "Échec de la demande d'autorisation. Veuillez réessayer."
       }
     }
   },
@@ -143,7 +143,7 @@
     "deleteModel": "Supprimer {{modelName}}",
     "downloadSpeed": "{{speed}} Mo/s",
     "capabilities": {
-      "languageSelection": "Prend en charge plusieurs langues d\u0027entrée",
+      "languageSelection": "Prend en charge plusieurs langues d'entrée",
       "languageCount": "{{total}} langues",
       "translation": "Peut traduire en anglais",
       "translate": "Traduire en anglais",
@@ -179,13 +179,13 @@
     "models": {
       "title": "Modèles de Transcription",
       "description": "Sélectionnez un modèle de transcription ou téléchargez des modèles supplémentaires. Différents modèles offrent différents niveaux de précision et de vitesse.",
-      "deleteConfirm": "Êtes-vous sûr de vouloir supprimer {{modelName}} ? Vous devrez le télécharger à nouveau pour l\u0027utiliser.",
-      "deleteActiveConfirm": "{{modelName}} est votre modèle actif. Le supprimer arrêtera les transcriptions jusqu\u0027à ce que vous sélectionniez un nouveau modèle. Êtes-vous sûr ?",
+      "deleteConfirm": "Êtes-vous sûr de vouloir supprimer {{modelName}} ? Vous devrez le télécharger à nouveau pour l'utiliser.",
+      "deleteActiveConfirm": "{{modelName}} est votre modèle actif. Le supprimer arrêtera les transcriptions jusqu'à ce que vous sélectionniez un nouveau modèle. Êtes-vous sûr ?",
       "deleteTitle": "Supprimer le modèle",
       "filters": {
         "allLanguages": "Toutes les langues",
         "streaming": "Filtrer les modèles prenant en charge la transcription en direct",
-        "translation": "Filtrer les modèles prenant en charge la traduction vers l\u0027anglais"
+        "translation": "Filtrer les modèles prenant en charge la traduction vers l'anglais"
       },
       "noModelsMatch": "Aucun modèle ne correspond à ce filtre.",
       "yourModels": "Modèles téléchargés",
@@ -227,7 +227,7 @@
       "title": "Général",
       "shortcut": {
         "title": "Raccourcis Handy",
-        "description": "Configurer les raccourcis clavier pour déclencher l\u0027enregistrement de la reconnaissance vocale",
+        "description": "Configurer les raccourcis clavier pour déclencher l'enregistrement de la reconnaissance vocale",
         "loading": "Chargement des raccourcis...",
         "none": "Aucun raccourci configuré",
         "notFound": "Raccourci non trouvé",
@@ -238,8 +238,8 @@
             "description": "Le raccourci clavier pour enregistrer et transcrire votre voix."
           },
           "cancel": {
-            "name": "Raccourci d\u0027Annulation",
-            "description": "Le raccourci clavier pour annuler l\u0027enregistrement en cours."
+            "name": "Raccourci d'Annulation",
+            "description": "Le raccourci clavier pour annuler l'enregistrement en cours."
           },
           "transcribe_with_post_process": {
             "name": "Raccourci de post-traitement",
@@ -249,7 +249,7 @@
         "errors": {
           "restore": "Échec de la restauration du raccourci original",
           "set": "Échec de la définition du raccourci : {{error}}",
-          "reset": "Échec de la réinitialisation du raccourci à sa valeur d\u0027origine"
+          "reset": "Échec de la réinitialisation du raccourci à sa valeur d'origine"
         }
       },
       "language": {
@@ -268,7 +268,7 @@
       "title": "Son",
       "microphone": {
         "title": "Microphone",
-        "description": "Sélectionnez votre périphérique d\u0027entrée audio",
+        "description": "Sélectionnez votre périphérique d'entrée audio",
         "placeholder": "Sélectionner un microphone...",
         "loading": "Chargement..."
       },
@@ -280,7 +280,7 @@
       },
       "audioFeedback": {
         "label": "Signal sonore",
-        "description": "Jouer un son au début et à la fin de l\u0027enregistrement"
+        "description": "Jouer un son au début et à la fin de l'enregistrement"
       },
       "outputDevice": {
         "title": "Périphérique de sortie",
@@ -307,7 +307,7 @@
       },
       "lazyStreamClose": {
         "label": "Garder le micro ouvert entre les transcriptions",
-        "description": "Maintient le flux du microphone ouvert pendant 30 secondes après l\u0027arrêt de l\u0027enregistrement, réduisant la latence pour les transcriptions consécutives. Peut dégrader la qualité audio Bluetooth."
+        "description": "Maintient le flux du microphone ouvert pendant 30 secondes après l'arrêt de l'enregistrement, réduisant la latence pour les transcriptions consécutives. Peut dégrader la qualité audio Bluetooth."
       },
       "acceleration": {
         "transcribe": {
@@ -331,13 +331,13 @@
         "description": "Démarrer automatiquement Handy lorsque vous vous connectez à votre ordinateur."
       },
       "showTrayIcon": {
-        "label": "Afficher l\u0027icône de la barre",
-        "description": "Afficher l\u0027icône de Handy dans la barre système."
+        "label": "Afficher l'icône de la barre",
+        "description": "Afficher l'icône de Handy dans la barre système."
       },
       "overlay": {
         "style": {
           "title": "Overlay",
-          "description": "Choisissez l\u0027overlay d\u0027enregistrement : « Aucun » le masque, « Minimal » affiche une pilule compacte, « Live » affiche la transcription en temps réel pendant que vous parlez (uniquement pour les modèles compatibles avec le streaming — recherchez le badge Streaming dans le sélecteur de modèle). Sur Linux, « Aucun » est recommandé.",
+          "description": "Choisissez l'overlay d'enregistrement : « Aucun » le masque, « Minimal » affiche une pilule compacte, « Live » affiche la transcription en temps réel pendant que vous parlez (uniquement pour les modèles compatibles avec le streaming — recherchez le badge Streaming dans le sélecteur de modèle). Sur Linux, « Aucun » est recommandé.",
           "options": {
             "none": "Aucune",
             "minimal": "Minimal",
@@ -345,8 +345,8 @@
           }
         },
         "position": {
-          "title": "Position de la fenêtre d\u0027enregistrement",
-          "description": "Afficher un retour visuel pendant l\u0027enregistrement et la transcription. Sur Linux, \u0027Aucune\u0027 est recommandé.",
+          "title": "Position de la fenêtre d'enregistrement",
+          "description": "Afficher un retour visuel pendant l'enregistrement et la transcription. Sur Linux, 'Aucune' est recommandé.",
           "options": {
             "bottom": "Bas",
             "top": "Haut"
@@ -355,7 +355,7 @@
       },
       "pasteMethod": {
         "title": "Méthode de collage",
-        "description": "Choisissez comment le texte est inséré. Direct : simule la frappe via l\u0027entrée système. Aucun : ignore le collage, met uniquement à jour l\u0027historique/presse-papiers.",
+        "description": "Choisissez comment le texte est inséré. Direct : simule la frappe via l'entrée système. Aucun : ignore le collage, met uniquement à jour l'historique/presse-papiers.",
         "options": {
           "clipboard": "Presse-papiers ({{modifier}}+V)",
           "clipboardCtrlShiftV": "Presse-papiers (Ctrl+Shift+V)",
@@ -383,7 +383,7 @@
       },
       "autoSubmit": {
         "title": "Envoi automatique",
-        "description": "Envoie automatiquement la combinaison de touches sélectionnée après l\u0027insertion du texte. Cmd+Enter s\u0027applique sur macOS, tandis que Windows/Linux utilisent Super+Enter.",
+        "description": "Envoie automatiquement la combinaison de touches sélectionnée après l'insertion du texte. Cmd+Enter s'applique sur macOS, tandis que Windows/Linux utilisent Super+Enter.",
         "options": {
           "off": "Désactivé",
           "enter": "Entrée",
@@ -394,11 +394,11 @@
       },
       "translateToEnglish": {
         "label": "Traduire en anglais",
-        "description": "Traduire automatiquement la parole d\u0027autres langues vers l\u0027anglais pendant la transcription."
+        "description": "Traduire automatiquement la parole d'autres langues vers l'anglais pendant la transcription."
       },
       "modelUnload": {
         "title": "Décharger le modèle",
-        "description": "Libérer automatiquement la mémoire GPU/CPU lorsque le modèle n\u0027a pas été utilisé pendant le temps spécifié",
+        "description": "Libérer automatiquement la mémoire GPU/CPU lorsque le modèle n'a pas été utilisé pendant le temps spécifié",
         "options": {
           "never": "Jamais",
           "immediately": "Immédiatement",
@@ -419,8 +419,8 @@
         "duplicate": "\"{{word}}\" existe déjà"
       },
       "voiceActivityDetection": {
-        "title": "Détection d\u0027activité vocale (VAD)",
-        "description": "Filtre le silence des enregistrements. Les modèles compatibles avec le streaming utilisent une marge de détection VAD plus longue ; désactiver le VAD enregistre l\u0027audio brut."
+        "title": "Détection d'activité vocale (VAD)",
+        "description": "Filtre le silence des enregistrements. Les modèles compatibles avec le streaming utilisent une marge de détection VAD plus longue ; désactiver le VAD enregistre l'audio brut."
       },
       "vadBackend": {
         "title": "Backend de détection vocale",
@@ -468,13 +468,12 @@
             "placeholder": "--print\\n--model\\nfast-model"
           }
         },
-
         "appleIntelligence": {
-          "unavailable": "Apple Intelligence n\u0027est pas disponible sur cet appareil. Nécessite un Mac Apple Silicon exécutant macOS Tahoe (26.0) ou une version ultérieure avec Apple Intelligence activé dans les Préférences Système."
+          "unavailable": "Apple Intelligence n'est pas disponible sur cet appareil. Nécessite un Mac Apple Silicon exécutant macOS Tahoe (26.0) ou une version ultérieure avec Apple Intelligence activé dans les Préférences Système."
         },
         "baseUrl": {
           "title": "URL de base",
-          "description": "URL de base de l\u0027API pour le fournisseur sélectionné. Seul le fournisseur personnalisé peut être modifié.",
+          "description": "URL de base de l'API pour le fournisseur sélectionné. Seul le fournisseur personnalisé peut être modifié.",
           "placeholder": "https://api.openai.com/v1"
         },
         "apiKey": {
@@ -484,7 +483,7 @@
         },
         "model": {
           "title": "Modèle",
-          "descriptionCustom": "Fournissez l\u0027identifiant du modèle attendu par votre point de terminaison personnalisé.",
+          "descriptionCustom": "Fournissez l'identifiant du modèle attendu par votre point de terminaison personnalisé.",
           "descriptionDefault": "Choisissez un modèle exposé par le fournisseur sélectionné.",
           "placeholderWithOptions": "Rechercher ou sélectionner un modèle",
           "placeholderNoOptions": "Tapez un nom de modèle",
@@ -518,13 +517,13 @@
         "promptLabelPlaceholder": "Entrez le nom du prompt",
         "promptInstructions": "Instructions du prompt",
         "promptInstructionsPlaceholder": "Écrivez les instructions à exécuter après la transcription. Exemple : Améliorer la grammaire et la clarté du texte suivant : ${output}",
-        "promptTip": "Astuce : Utilisez \u003ccode\u003e${output}\u003c/code\u003e pour insérer le texte transcrit dans votre prompt.",
+        "promptTip": "Astuce : Utilisez <code>${output}</code> pour insérer le texte transcrit dans votre prompt.",
         "updatePrompt": "Mettre à jour le prompt",
         "deletePrompt": "Supprimer le prompt",
         "createPrompt": "Créer le prompt",
         "cancel": "Annuler",
         "selectToEdit": "Sélectionnez un prompt ci-dessus pour voir et modifier ses détails.",
-        "createFirst": "Cliquez sur \u0027Créer un nouveau prompt\u0027 ci-dessus pour créer votre premier prompt de post-traitement.",
+        "createFirst": "Cliquez sur 'Créer un nouveau prompt' ci-dessus pour créer votre premier prompt de post-traitement.",
         "description": "Create reusable cleanup instructions, then switch profiles from the footer before dictating.",
         "profile": "Cleanup profile",
         "libraryTitle": "Your profiles",
@@ -537,7 +536,7 @@
         "keepOne": "At least one cleanup profile is required.",
         "copyName": "{{name}} copy",
         "deleteTitle": "Delete cleanup profile",
-        "deleteConfirm": "Delete the cleanup profile \u0027{{name}}\u0027?",
+        "deleteConfirm": "Delete the cleanup profile '{{name}}'?",
         "created": "Cleanup profile created",
         "createError": "Cleanup profile could not be created",
         "updated": "Cleanup profile saved",
@@ -551,17 +550,17 @@
     "history": {
       "title": "Historique",
       "openFolder": "Ouvrir le dossier des enregistrements",
-      "loading": "Chargement de l\u0027historique...",
+      "loading": "Chargement de l'historique...",
       "empty": "Pas encore de transcriptions. Commencez à enregistrer pour créer votre historique !",
       "copyToClipboard": "Copier la transcription dans le presse-papiers",
       "save": "Enregistrer la transcription",
       "unsave": "Retirer des favoris",
-      "delete": "Supprimer l\u0027entrée",
-      "deleteError": "Échec de la suppression de l\u0027entrée. Veuillez réessayer.",
+      "delete": "Supprimer l'entrée",
+      "deleteError": "Échec de la suppression de l'entrée. Veuillez réessayer.",
       "retranscribe": "Re-transcrire",
       "retranscribeError": "Impossible de re-transcrire. Veuillez réessayer.",
       "transcribing": "Transcription en cours...",
-      "transcriptionFailed": "La transcription a échoué. Vous pouvez re-transcrire en utilisant l\u0027icône de réessai."
+      "transcriptionFailed": "La transcription a échoué. Vous pouvez re-transcrire en utilisant l'icône de réessai."
     },
     "debug": {
       "title": "Débogage",
@@ -575,14 +574,14 @@
       },
       "liveLogs": {
         "title": "Journaux en direct",
-        "description": "Affichez les journaux de l\u0027application en temps réel pour diagnostiquer les problèmes sans ouvrir le fichier journal. Seuls les journaux émis pendant que ce panneau est ouvert sont affichés ; respecte le réglage Niveau de journalisation ci-dessus.",
+        "description": "Affichez les journaux de l'application en temps réel pour diagnostiquer les problèmes sans ouvrir le fichier journal. Seuls les journaux émis pendant que ce panneau est ouvert sont affichés ; respecte le réglage Niveau de journalisation ci-dessus.",
         "live": "En direct",
         "paused": "En pause",
         "pause": "Pause",
         "resume": "Reprendre",
         "copied": "Copié",
         "lineCount": "{{count}} lignes",
-        "empty": "En attente de journaux… Les entrées apparaîtront ici au fur et à mesure que l\u0027application les émet."
+        "empty": "En attente de journaux… Les entrées apparaîtront ici au fur et à mesure que l'application les émet."
       },
       "updateChecks": {
         "label": "Vérifier les mises à jour",
@@ -590,20 +589,20 @@
       },
       "soundTheme": {
         "label": "Thème sonore",
-        "description": "Choisir un thème sonore pour les retours de début et de fin d\u0027enregistrement"
+        "description": "Choisir un thème sonore pour les retours de début et de fin d'enregistrement"
       },
       "wordCorrectionThreshold": {
         "title": "Seuil de correction des mots",
         "description": "Sensibilité pour les corrections de mots personnalisés"
       },
       "historyLimit": {
-        "title": "Limite d\u0027historique",
-        "description": "Nombre maximum d\u0027entrées d\u0027historique à conserver",
+        "title": "Limite d'historique",
+        "description": "Nombre maximum d'entrées d'historique à conserver",
         "entries": "entrées"
       },
       "recordingRetention": {
         "title": "Suppression automatique des enregistrements",
-        "description": "Supprimer automatiquement les anciens enregistrements pour économiser de l\u0027espace",
+        "description": "Supprimer automatiquement les anciens enregistrements pour économiser de l'espace",
         "never": "Jamais",
         "preserveLimit": "Conserver les {{count}} plus récents",
         "days3": "Après 3 jours",
@@ -621,11 +620,11 @@
       },
       "postProcessingToggle": {
         "label": "Post-traitement",
-        "description": "Activer l\u0027affinage du texte par IA après la transcription"
+        "description": "Activer l'affinage du texte par IA après la transcription"
       },
       "muteWhileRecording": {
-        "label": "Muet pendant l\u0027enregistrement",
-        "description": "Couper le son du système pendant l\u0027enregistrement"
+        "label": "Muet pendant l'enregistrement",
+        "description": "Couper le son du système pendant l'enregistrement"
       },
       "appendTrailingSpace": {
         "label": "Ajouter une espace final",
@@ -637,29 +636,29 @@
         "bindingsReset": "Raccourcis clavier étaient incompatibles et ont été réinitialisés aux valeurs par défaut"
       },
       "paths": {
-        "appData": "Données de l\u0027application :",
+        "appData": "Données de l'application :",
         "models": "Modèles :",
         "settings": "Paramètres :"
       },
       "pasteDelay": {
         "title": "Délai de collage (avant)",
-        "description": "Délai (en millisecondes) après la copie du texte, avant l\u0027envoi de la touche de collage. Augmentez si rien n\u0027est collé."
+        "description": "Délai (en millisecondes) après la copie du texte, avant l'envoi de la touche de collage. Augmentez si rien n'est collé."
       },
       "pasteDelayAfter": {
         "title": "Délai de collage (après)",
-        "description": "Délai (en millisecondes) après la touche de collage, avant la restauration de votre presse-papiers précédent. Augmentez si l\u0027ancien contenu du presse-papiers est collé à la place de la transcription."
+        "description": "Délai (en millisecondes) après la touche de collage, avant la restauration de votre presse-papiers précédent. Augmentez si l'ancien contenu du presse-papiers est collé à la place de la transcription."
       },
       "reliablePaste": {
         "title": "Collage fiable (Beta)",
-        "description": "Restaure le presse-papiers uniquement après que l\u0027application cible a réellement lu la transcription, au lieu d\u0027attendre un délai fixe. Vise à corriger le collage de l\u0027ancien contenu du presse-papiers lorsque le système est chargé. Nécessite une méthode de collage par presse-papiers ; macOS et Windows uniquement."
+        "description": "Restaure le presse-papiers uniquement après que l'application cible a réellement lu la transcription, au lieu d'attendre un délai fixe. Vise à corriger le collage de l'ancien contenu du presse-papiers lorsque le système est chargé. Nécessite une méthode de collage par presse-papiers ; macOS et Windows uniquement."
       },
       "recordingBuffer": {
-        "title": "Tampon d\u0027enregistrement supplémentaire",
-        "description": "Temps supplémentaire (en millisecondes) pour continuer l\u0027enregistrement après avoir relâché la touche, pour capturer l\u0027audio restant. 0 = pas de tampon supplémentaire."
+        "title": "Tampon d'enregistrement supplémentaire",
+        "description": "Temps supplémentaire (en millisecondes) pour continuer l'enregistrement après avoir relâché la touche, pour capturer l'audio restant. 0 = pas de tampon supplémentaire."
       },
       "keyboardDiagnostic": {
         "title": "Diagnostic du clavier",
-        "description": "Vérifie si les événements clavier atteignent Handy. Seul le nombre d\u0027événements est enregistré, jamais les touches sur lesquelles vous appuyez.",
+        "description": "Vérifie si les événements clavier atteignent Handy. Seul le nombre d'événements est enregistré, jamais les touches sur lesquelles vous appuyez.",
         "run": "Lancer un diagnostic de 10 s",
         "running": "Écoute en cours… appuyez plusieurs fois sur votre raccourci (par ex. Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -671,7 +670,7 @@
         "keyUp": "Touche relâchée",
         "flagsChanged": "Modificateurs",
         "mouse": "Souris",
-        "verdictBlocked": "Secure Input bloque les événements clavier : les raccourcis contenant une touche normale ne peuvent pas fonctionner tant que ce n\u0027est pas résolu.",
+        "verdictBlocked": "Secure Input bloque les événements clavier : les raccourcis contenant une touche normale ne peuvent pas fonctionner tant que ce n'est pas résolu.",
         "verdictSuspicious": "Des événements de modificateurs sont arrivés, mais aucun événement de touche : quelque chose supprime les touches alors que Secure Input est signalé comme désactivé. Merci de le signaler sur GitHub.",
         "verdictOk": "Les événements clavier atteignent Handy normalement.",
         "verdictNoEvents": "Aucun événement capturé : avez-vous appuyé sur des touches pendant le test ?",
@@ -692,7 +691,7 @@
         "description": "Version actuelle de Handy"
       },
       "appDataDirectory": {
-        "title": "Emplacement des données de l\u0027application",
+        "title": "Emplacement des données de l'application",
         "description": "Emplacement où Handy stocke ses données"
       },
       "sourceCode": {
@@ -709,7 +708,7 @@
         "title": "Remerciements",
         "ggml": {
           "title": "ggml",
-          "description": "Inférence haute performance du modèle de reconnaissance vocale automatique Whisper d\u0027OpenAI",
+          "description": "Inférence haute performance du modèle de reconnaissance vocale automatique Whisper d'OpenAI",
           "details": "Handy utilise ggml pour un traitement rapide et local de la parole en texte. Merci au travail incroyable de Georgi Gerganov et des contributeurs."
         }
       },
@@ -745,33 +744,33 @@
     "cancel": "Cancel"
   },
   "accessibility": {
-    "permissionsDescription": "Handy a besoin des autorisations d\u0027accessibilité pour taper le texte transcrit.",
+    "permissionsDescription": "Handy a besoin des autorisations d'accessibilité pour taper le texte transcrit.",
     "openSettings": "Ouvrir les Préférences Système"
   },
   "errors": {
     "loadDirectory": "Erreur lors du chargement du répertoire : {{error}}",
     "micPermissionDeniedTitle": "Accès au microphone refusé",
     "micPermissionDenied": {
-      "generic": "L\u0027accès au microphone a été refusé par le système d\u0027exploitation. Veuillez accorder l\u0027autorisation du microphone dans les paramètres système.",
-      "windows": "Activez l\u0027accès au microphone dans Paramètres → Confidentialité et sécurité → Microphone (y compris l\u0027accès des applications de bureau).",
-      "macos": "Accordez l\u0027accès au microphone dans Réglages du système → Confidentialité et sécurité → Microphone.",
-      "linux": "Accordez l\u0027accès au microphone dans les paramètres de son ou de confidentialité de votre système."
+      "generic": "L'accès au microphone a été refusé par le système d'exploitation. Veuillez accorder l'autorisation du microphone dans les paramètres système.",
+      "windows": "Activez l'accès au microphone dans Paramètres → Confidentialité et sécurité → Microphone (y compris l'accès des applications de bureau).",
+      "macos": "Accordez l'accès au microphone dans Réglages du système → Confidentialité et sécurité → Microphone.",
+      "linux": "Accordez l'accès au microphone dans les paramètres de son ou de confidentialité de votre système."
     },
     "noInputDeviceTitle": "Aucun microphone trouvé",
-    "noInputDevice": "Aucun périphérique d\u0027entrée audio n\u0027a été détecté. Veuillez connecter un microphone ou un casque et réessayer.",
-    "recordingFailed": "Échec du démarrage de l\u0027enregistrement : {{error}}",
+    "noInputDevice": "Aucun périphérique d'entrée audio n'a été détecté. Veuillez connecter un microphone ou un casque et réessayer.",
+    "recordingFailed": "Échec du démarrage de l'enregistrement : {{error}}",
     "modelLoadFailed": "Échec du chargement du modèle : {{model}}",
     "modelLoadFailedUnknown": "modèle inconnu",
     "pasteFailedTitle": "Échec du collage du texte",
-    "pasteFailed": "Le texte n\u0027a pas pu être collé dans l\u0027application active.",
+    "pasteFailed": "Le texte n'a pas pu être collé dans l'application active.",
     "transcriptionFailedTitle": "Échec de la transcription"
   },
   "appLanguage": {
-    "title": "Langue de l\u0027application",
-    "description": "Changer la langue de l\u0027interface de Handy"
+    "title": "Langue de l'application",
+    "description": "Changer la langue de l'interface de Handy"
   },
   "theme": {
-    "title": "Thème de l\u0027application",
+    "title": "Thème de l'application",
     "description": "Choisissez si Handy suit le thème du système ou reste clair ou sombre",
     "options": {
       "system": "Système",
@@ -785,7 +784,10 @@
       "violet": "Violet",
       "teal": "Teal",
       "rose": "Rose",
-      "amber": "Amber"
+      "amber": "Amber",
+      "platinum": "Platinum",
+      "lime": "Lime",
+      "coral": "Coral"
     }
   },
   "appearance": {
@@ -799,7 +801,8 @@
         "small": "Small",
         "default": "Default",
         "large": "Large"
-      }
+      },
+      "glyph": "Aa"
     },
     "widgetAnimation": {
       "title": "Animations",
@@ -808,6 +811,43 @@
         "full": "Full",
         "reduced": "Reduced",
         "off": "Off"
+      }
+    },
+    "lookTitle": "Look",
+    "themesTitle": "Overlay Themes",
+    "characterThemeNotice": "A character theme is active — style and visualizer apply to the Classic overlay.",
+    "useClassicOverlay": "Use Classic",
+    "preview": {
+      "modeLabel": "Overlay preview state",
+      "replay": "Replay streaming preview",
+      "switchToLightDesk": "Preview on light backdrop",
+      "switchToDarkDesk": "Preview on dark backdrop",
+      "modes": {
+        "idle": "Idle",
+        "listening": "Listening",
+        "live": "Live",
+        "working": "Working"
+      }
+    },
+    "style": {
+      "title": "Surface Style",
+      "description": "Choose the visual finish for both the LocalDictate window and the floating recording overlay",
+      "options": {
+        "obsidian": "Obsidian",
+        "frost": "Frost",
+        "ink": "Ink",
+        "studio": "Studio",
+        "classic": "Classic"
+      }
+    },
+    "visualizer": {
+      "title": "Audio Visualizer",
+      "description": "Choose how your voice animates inside the recording overlay",
+      "options": {
+        "bars": "Bars",
+        "wave": "Wave",
+        "orb": "Orb",
+        "dots": "Dots"
       }
     }
   },
@@ -908,7 +948,7 @@
     "recorderBlockedWithCulprit": "{{name}} bloque peut-être la modification des raccourcis",
     "recorderBlockedNoCulprit": "macOS bloque temporairement la modification des raccourcis",
     "learnMore": "Comment résoudre ce problème",
-    "recorderBlocked": "Impossible d\u0027enregistrer un raccourci pour le moment : Secure Input de macOS bloque les événements clavier. Résolvez d\u0027abord l\u0027avertissement Secure Input.",
+    "recorderBlocked": "Impossible d'enregistrer un raccourci pour le moment : Secure Input de macOS bloque les événements clavier. Résolvez d'abord l'avertissement Secure Input.",
     "dismiss": "Ignorer"
   },
   "app": {

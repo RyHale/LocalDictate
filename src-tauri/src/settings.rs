@@ -286,6 +286,33 @@ pub enum ThemeAccent {
     Teal,
     Rose,
     Amber,
+    Platinum,
+    Lime,
+    Coral,
+}
+
+/// Visual surface preset shared across the settings window and the Classic
+/// recording overlay. `Obsidian` is the translucent-black default.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum SurfaceStyle {
+    #[default]
+    Obsidian,
+    Frost,
+    Ink,
+    Studio,
+    Classic,
+}
+
+/// Audio visualizer style rendered inside the Classic recording overlay.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum OverlayVisualizer {
+    #[default]
+    Bars,
+    Wave,
+    Orb,
+    Dots,
 }
 
 /// Base text scale for the settings interface. The serialized `default` value
@@ -488,6 +515,10 @@ pub struct AppSettings {
     pub theme: Theme,
     #[serde(default)]
     pub theme_accent: ThemeAccent,
+    #[serde(default)]
+    pub surface_style: SurfaceStyle,
+    #[serde(default)]
+    pub overlay_visualizer: OverlayVisualizer,
     #[serde(default)]
     pub ui_font_size: UiFontSize,
     #[serde(default)]
@@ -1084,6 +1115,8 @@ pub fn get_default_settings() -> AppSettings {
         app_language: default_app_language(),
         theme: default_theme(),
         theme_accent: ThemeAccent::default(),
+        surface_style: SurfaceStyle::default(),
+        overlay_visualizer: OverlayVisualizer::default(),
         ui_font_size: UiFontSize::default(),
         widget_animation: WidgetAnimation::default(),
         active_theme_pack: default_active_theme_pack(),

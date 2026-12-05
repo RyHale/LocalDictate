@@ -1,126 +1,75 @@
+@import "@fontsource-variable/inter";
 @import "../styles/theme.css";
 
-:root {
-  --s-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  /* Near-opaque app surface (theme.css --color-background at 98%). Auto-flips
-     light/dark with --color-background, so no dark-mode override is needed. */
-  --s-surface: color-mix(in srgb, var(--color-background) 98%, transparent);
-  /* Accent follows the shared LocalDictate blue token. */
-  --s-accent: var(--color-logo-primary);
-  /* Light/dark pairs for the tokens that can't flip through a shared palette
-     variable on their own. Same shape as theme.css: each value is written once
-     here, and the active token below is re-pointed by the media query or by the
-     `data-theme` overrides. */
-  --light-s-accent-soft: color-mix(
-    in srgb,
-    var(--color-background-ui) 16%,
-    transparent
-  );
-  /* Dark uses the lighter logo pink — reads better on the dark surface than the
-     deeper UI pink. */
-  --dark-s-accent-soft: color-mix(
-    in srgb,
-    var(--color-logo-primary) 20%,
-    transparent
-  );
-  /* Neutrals. muted/faint are overlay-specific secondary/tertiary text grays
-     (no theme equivalent). */
-  --light-s-muted: oklch(0.5 0.01 250);
-  --dark-s-muted: oklch(0.7 0.01 250);
-  --light-s-faint: oklch(0.62 0.008 250);
-  --dark-s-faint: oklch(0.52 0.008 250);
-  /* Hairlines reuse the app's mid-gray at low opacity in light — same vocabulary
-     as the app's border-mid-gray/* utilities — and flip to the near-white text
-     token for contrast on dark. */
-  --light-s-border: color-mix(in srgb, var(--color-mid-gray) 22%, transparent);
-  --dark-s-border: color-mix(in srgb, var(--color-text) 12%, transparent);
-  --light-s-hair: color-mix(in srgb, var(--color-mid-gray) 12%, transparent);
-  --dark-s-hair: color-mix(in srgb, var(--color-text) 8%, transparent);
-
-  /* Active neutrals — default light, flipped by the media query below or forced
-     by `data-theme`. */
-  --s-accent-soft: var(--light-s-accent-soft);
-  --s-muted: var(--light-s-muted);
-  --s-faint: var(--light-s-faint);
-  --s-border: var(--light-s-border);
-  --s-hair: var(--light-s-hair);
-
-  /* Card geometry — single source of truth for the visible overlay sizes. The
-     native overlay window (overlay.rs) is sized from these: it must be at least
-     the card's max footprint (--ov-work-w for compact, --ov-open-w for Live),
-     since the card is anchored flush to the screen edge in CSS. Keep overlay.rs
-     in sync when these change. */
-  --ov-rest-w: 172px; /* resting compact pill (minimal, recording) -- roomy enough
-                         for the English working label before the grow starts */
-  --ov-idle-w: 52px; /* always-on ready indicator */
-  --ov-idle-h: 28px;
-  --ov-pill-w: 184px; /* base width / Live pill before it opens or collapses */
-  --ov-work-w: 216px; /* working pill (transcribing / polishing) -- wide enough to
-                         center longer labels; shared by Live (collapsed) + minimal */
-  --ov-open-w: 392px; /* Live panel, expanded */
-  --ov-base-h: 40px; /* control-row height (.sbase) */
-  --ov-cap-max-h: 64px; /* max height of the scrolling live-text region */
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --s-accent-soft: var(--dark-s-accent-soft);
-    --s-muted: var(--dark-s-muted);
-    --s-faint: var(--dark-s-faint);
-    --s-border: var(--dark-s-border);
-    --s-hair: var(--dark-s-hair);
-  }
-}
-
 /*
- * Explicit theme override, matching the `data-theme` blocks in theme.css.
- * `--s-surface` and `--s-accent` honour the setting for free because they derive
- * from shared palette tokens, but the neutrals above are chosen here, so without
- * this block a forced theme on a differently-themed OS mixes the two — e.g. dark
- * surface with light-theme secondary text at ~2.8:1 contrast. macOS masks that
- * (setting the app appearance flips the webview's `prefers-color-scheme` to
- * match), so this is what Windows and Linux need.
+ * Classic recording overlay — glass capsule, visualizers, streaming text.
+ *
+ * Everything here is scoped (.ov-stage, .ov-embedded, .scard, .viz, …) because
+ * OverlayCard is also rendered inside the settings window's Appearance preview.
+ * No html/body rules: the overlay document's own index.html owns those.
+ * Colours come exclusively from the `--ov-*` tokens in styles/theme.css.
  */
-:root[data-theme="light"] {
-  --s-accent-soft: var(--light-s-accent-soft);
-  --s-muted: var(--light-s-muted);
-  --s-faint: var(--light-s-faint);
-  --s-border: var(--light-s-border);
-  --s-hair: var(--light-s-hair);
-}
-
-:root[data-theme="dark"] {
-  --s-accent-soft: var(--dark-s-accent-soft);
-  --s-muted: var(--dark-s-muted);
-  --s-faint: var(--dark-s-faint);
-  --s-border: var(--dark-s-border);
-  --s-hair: var(--dark-s-hair);
-}
 
 /* ============================================================
-   Unified overlay stage — one fixed, transparent container shared by the compact
-   pill and the Live panel (both render the same `.scard` base). The card is
-   anchored flush to the screen-edge side (bottom by default, top when placed up
-   top) and centered horizontally, so the visible card sits exactly
-   OVERLAY_*_OFFSET from the screen edge regardless of window height — only the
-   offsets in overlay.rs move it. Pops scale from that edge, so the card is never
-   drawn past it (matters for the 4px top offset on Windows/Linux).
+   Stage + geometry
    ============================================================ */
+.ov-stage,
+.ov-embedded {
+  /* Card geometry — keep overlay.rs window sizes in sync:
+     window = card max footprint + stage padding (20px sides, 12/4px toward the
+     screen edge's opposite side, 36px shadow room). */
+  --ov-idle-w: 48px;
+  --ov-idle-h: 22px;
+  --ov-rest-w: 164px; /* compact pill while listening */
+  --ov-pill-w: 176px; /* Live pill before it opens */
+  --ov-work-w: 208px; /* working pill (compact + collapsed Live) */
+  --ov-open-w: 400px; /* Live panel, expanded */
+  --ov-base-h: 38px; /* control row */
+  --ov-pill-r: 19px;
+  --ov-open-r: 18px;
+  --ov-cap-max-h: calc(var(--ov-font-size) * 1.45 * 3); /* three lines */
+  --ov-ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
+  --ov-ease-pop: cubic-bezier(0.2, 0.9, 0.25, 1.05);
+  --ov-pop-y: 6px;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  color: var(--ov-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fills the transparent native window. The padding is shadow room; overlay.rs
+   shrinks its screen-edge offset by the same amount (CLASSIC_OVERLAY_*_PAD),
+   so the visible card sits exactly where it always has. */
 .ov-stage {
   position: fixed;
   inset: 0;
-  display: flex;
-  justify-content: center; /* horizontal centering, kept for both forms */
-  align-items: flex-end; /* bottom placement: flush to the bottom edge */
-  font-family: var(--s-font);
+  padding: 12px 20px 36px;
 }
 .ov-stage.top {
-  align-items: flex-start; /* top placement: flush to the top edge */
+  align-items: flex-start;
+  padding: 4px 20px 36px;
 }
 
-/* Data-driven themes own the full native overlay canvas. The native window is
-   already placed at the selected screen edge, so this stage only keeps a
-   renderer centered and transparent. Pointer handling is enforced natively
-   from the validated pack manifest. */
+/* Inline rendering for the settings preview. */
+.ov-embedded {
+  position: relative;
+  width: 100%;
+}
+.ov-embedded.top {
+  align-items: flex-start;
+}
+
+.ov-stage.top,
+.ov-embedded.top {
+  --ov-pop-y: -6px;
+}
+
+/* Data-driven theme packs own the full native overlay canvas. */
 .ov-theme-stage {
   position: fixed;
   inset: 0;
@@ -131,235 +80,107 @@
   background: transparent;
 }
 
-/* Compact pill: fade the whole container in/out (the pill itself never pops or
-   morphs). */
-.ov-fade {
-  opacity: 0;
-  transition: opacity 200ms ease-out;
-}
-.ov-fade.show {
-  opacity: 1;
-}
-
-/* Top placement, Live panel: stack the control pill above the text region so the
-   card grows downward from its top edge (oldest line under the pill, newest at
-   the bottom) — mirroring the bottom overlay's upward flow. The compact pill has
-   no flowing text, so this only affects the Live panel. The text region keeps the
-   same fade + scroll-pin; older lines dissolve up under the pill. */
-.ov-stage.top .scard {
-  /* column-reverse stacks the control pill above the text region. */
-  flex-direction: column-reverse;
-  transform-origin: top center;
-}
-.ov-stage.top .stext-cap {
-  /* Mirror of the bottom overlay (top: 12 / bottom: 0): the first line sits flush
-     under the pill and the breathing room moves below the text. The top fade is
-     off at rest — at zero top padding it would dim the resting first line — and
-     switches on (below) only once text overflows. */
-  padding-top: 0;
-  padding-bottom: 12px;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-/* Once live text overflows, fade older lines up under the pill, matching the
-   bottom overlay's top fade. Gated on `.overflowing` so a short resting line
-   (sitting at the very top) is never dimmed. */
-.ov-stage.top .stext-cap.overflowing {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    oklch(0.15 0 0) 18px
-  );
-  mask-image: linear-gradient(to bottom, transparent 0, oklch(0.15 0 0) 18px);
-}
-.ov-stage.top .stext-cap p {
-  /* Top-anchor short text just under the pill; on overflow the cap still pins to
-     the bottom (newest visible) and older lines fade off the top, same as bottom. */
-  margin: 0;
-}
-
-/* Shared base card. Flat: theme surface + hairline border, no shadow or blur. */
+/* ============================================================
+   Glass capsule
+   No backdrop-filter: WebView2 can't blur the desktop behind a transparent
+   window. Depth comes from a translucent gradient, a radial top sheen, a
+   specular inset rim, a dark keyline (crisp on white documents) and a soft
+   multi-stop shadow. padding-box clipping stops alpha doubling under the
+   border.
+   ============================================================ */
 .scard {
+  position: relative;
+  box-sizing: border-box;
   width: var(--ov-pill-w);
-  border-radius: 24px;
+  border-radius: var(--ov-pill-r);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  flex: none; /* hold our own width; never let the stage flex shrink the card */
+  flex: none;
   transform-origin: bottom center;
-  background: var(--s-surface);
-  border: 1px solid var(--s-border);
-  /* Flat: no drop shadow, no backdrop blur/saturate (was a glassy gradient look). */
-  /* pop-in plays on mount; morph (width/radius) is a transition */
-  animation: scard-pop 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--ov-sheen), var(--ov-bg);
+  background-clip: padding-box;
+  border: 1px solid var(--ov-edge);
+  box-shadow:
+    inset 0 1px 0 var(--ov-rim),
+    var(--ov-inset),
+    0 0 0 1px var(--ov-keyline),
+    var(--ov-shadow);
+  color: var(--ov-text);
+  animation: scard-pop 380ms var(--ov-ease-pop) both;
   transition:
-    width 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 460ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, width, opacity;
+    width 520ms var(--ov-ease-morph),
+    border-radius 520ms var(--ov-ease-morph);
 }
+.ov-stage.top > .scard,
+.ov-embedded.top > .scard {
+  flex-direction: column-reverse; /* control row above the transcript */
+  transform-origin: top center;
+}
+
 @keyframes scard-pop {
   from {
     opacity: 0;
-    /* Scale from the anchored edge (transform-origin) — never translate past it. */
-    transform: scale(0.92);
+    transform: translateY(var(--ov-pop-y)) scale(0.9);
+    filter: blur(4px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
-.scard.leaving {
-  opacity: 0;
-  transform: scale(0.96);
-  transition:
-    opacity 240ms ease,
-    transform 300ms ease;
-}
-.scard.open {
-  width: var(--ov-open-w);
-  border-radius: 16px;
-}
-.scard.working {
-  width: var(--ov-work-w);
-  border-radius: 18px;
+@keyframes scard-fade {
+  from {
+    opacity: 0;
+  }
 }
 
-/* Quiet always-on ready state. The accent microphone and status dot keep it
-   legible against dark apps without turning the utility into a notification. */
+/* Idle: a tiny, quiet capsule holding the visualizer's static rest frame.
+   One short fade on appearance; nothing runs while it sits there. */
 .scard.idle {
   width: var(--ov-idle-w);
   height: var(--ov-idle-h);
-  border-radius: 10px;
-  animation: none;
+  border-radius: 11px;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  border-color: color-mix(in srgb, var(--color-text) 20%, transparent);
-  transition:
-    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 180ms ease,
-    border-radius 220ms ease;
-}
-.sidle-mic {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: var(--s-accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.sidle-mic rect {
-  fill: color-mix(in srgb, var(--s-accent) 14%, transparent);
-}
-.sidle-ready {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--s-accent);
-  box-shadow: 0 0 0 3px var(--s-accent-soft);
+  animation: scard-fade 220ms ease-out both;
 }
 
-/* Compact form: two fixed widths so the recording→working change is an animatable
-   width transition (intrinsic max-content can't be transitioned, and every label
-   is short enough to fit the resting pill, so content-sizing produced no visible
-   grow). The resting pill hugs the waveform; the working pill is roomy enough to
-   center the longest label — the .swork-label ellipsis is only a safety net past it. */
 .scard.compact {
-  animation: none;
   width: var(--ov-rest-w);
 }
 .scard.compact.cworking {
   width: var(--ov-work-w);
 }
 
-/* text region — auto-height open via grid-rows trick; region fades as a whole */
-.stext {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 440ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 260ms ease;
+.scard.live.open {
+  width: var(--ov-open-w);
+  border-radius: var(--ov-open-r);
 }
-.scard.open .stext {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.stext-clip {
-  overflow: hidden;
-  min-height: 0;
-}
-.stext-cap {
-  max-height: var(--ov-cap-max-h);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  padding-top: 12px;
-  padding-bottom: 0px;
-  padding-left: 14px;
-  padding-right: 14px;
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.35;
-  letter-spacing: -0.003em;
-  color: color-mix(in srgb, var(--color-text) 90%, transparent);
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    oklch(0.15 0 0) 18px
-  );
-  mask-image: linear-gradient(to bottom, transparent 0, oklch(0.15 0 0) 18px);
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* legacy Edge */
-}
-/* Hide the scrollbar (WebKit/Chromium) — scroll-back is signalled by the fade. */
-.stext-cap::-webkit-scrollbar {
-  display: none;
-}
-.stext-cap p {
-  /* Bottom-anchor the text when it's shorter than the viewport, avoiding the
-     justify-content:flex-end overflow bug that makes the top unscrollable. */
-  margin: auto 0 0;
-}
-.stext-cap .tentative {
-  color: inherit;
-}
-.scaret {
-  display: inline-block;
-  width: 2px;
-  height: 1.02em;
-  translate: 0 3px;
-  margin-left: 1px;
-  background: var(--s-accent);
-  border-radius: 2px;
-  animation: scaret-blink 1.05s steps(1) infinite;
-}
-@keyframes scaret-blink {
-  50% {
-    opacity: 0;
-  }
+.scard.live.working {
+  width: var(--ov-work-w);
 }
 
-/* base row — dot (left) | waveform (center) | timer + cancel (right).
-   Same structure for pill & panel; the dot stays anchored left in both. */
+/* ============================================================
+   Control row — status | visualizer/label | timer + cancel
+   ============================================================ */
 .sbase {
   height: var(--ov-base-h);
-  padding: 0 10px;
+  box-sizing: border-box;
+  padding: 0 8px 0 10px;
   display: grid;
-  /* Equal side columns (min 22px to hold the cancel button) keep the center item
-     — waveform or label — centered whether the pill is at min width or content-
-     sized. */
   grid-template-columns: minmax(22px, 1fr) auto minmax(22px, 1fr);
   align-items: center;
+  flex: none;
 }
 .sbase-l {
   display: flex;
-  padding-left: 5px;
   align-items: center;
   justify-self: start;
+  padding-inline-start: 5px;
+  min-width: 0;
 }
 .sbase-r {
   display: flex;
@@ -367,101 +188,50 @@
   gap: 10px;
   justify-self: end;
 }
+
 .sdot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   flex: none;
-  box-sizing: border-box;
+  background: var(--ov-viz);
   transition:
     background-color 180ms ease,
     opacity 180ms ease;
 }
 .sdot.ready {
-  background: var(--s-accent);
-  opacity: 1;
-  animation: sdot-pulse 1.9s infinite;
+  animation: sdot-pulse 1.9s ease-out infinite;
 }
-/* A quiet neutral dot while the host has not delivered its first sample yet. */
+/* Quiet neutral dot until the first microphone sample arrives. */
 .sdot.arming {
-  background: var(--s-muted);
+  background: var(--ov-muted);
   opacity: 0.45;
-  animation: none;
 }
 @keyframes sdot-pulse {
   0% {
-    box-shadow: 0 0 0 0 var(--s-accent-soft);
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--ov-viz) 40%, transparent);
   }
-  70% {
-    box-shadow: 0 0 0 7px transparent;
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
   }
-}
-.stimer {
-  font-size: 12px;
-  color: var(--s-faint);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 240ms ease 80ms;
-}
-.scard.open .stimer {
-  opacity: 1;
 }
 
-/* Waveform — reactive only after the first microphone callback. While arming,
-   a muted travelling pulse acknowledges the shortcut without pretending that
-   audio levels are already being received. */
-.swave {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  padding-right: 8px;
-  height: 18px;
-  flex: none;
+.stimer {
+  font-family: var(--ov-timer-font);
+  font-size: 11.5px;
+  line-height: 1;
+  color: var(--ov-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: ov-fade-in 240ms ease 80ms both;
 }
-.swave i {
-  width: 4px;
-  min-height: 3px;
-  max-height: 18px;
-  border-radius: 2px;
-  background: var(--s-accent);
-  transition:
-    height 80ms linear,
-    background-color 180ms ease,
-    opacity 180ms ease;
-}
-.swave.arming i {
-  height: 6px !important;
-  background: var(--s-muted);
-  opacity: 0.35;
-  animation: swave-arming 900ms ease-in-out infinite;
-}
-.swave.arming i:nth-child(2),
-.swave.arming i:nth-child(8) {
-  animation-delay: 75ms;
-}
-.swave.arming i:nth-child(3),
-.swave.arming i:nth-child(7) {
-  animation-delay: 150ms;
-}
-.swave.arming i:nth-child(4),
-.swave.arming i:nth-child(6) {
-  animation-delay: 225ms;
-}
-.swave.arming i:nth-child(5) {
-  animation-delay: 300ms;
-}
-@keyframes swave-arming {
-  0%,
-  100% {
-    transform: scaleY(0.55);
-    opacity: 0.25;
-  }
-  50% {
-    transform: scaleY(1.5);
-    opacity: 0.7;
+@keyframes ov-fade-in {
+  from {
+    opacity: 0;
   }
 }
+
 .sx {
   width: 22px;
   height: 22px;
@@ -474,8 +244,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--s-muted);
-  background: var(--s-hair);
+  color: var(--ov-muted);
+  background: var(--ov-hair);
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -483,120 +253,436 @@
     transform 100ms ease;
 }
 .sx svg {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   display: block;
 }
 .sx:hover {
-  background: var(--s-accent-soft);
-  color: var(--color-text);
+  background: var(--ov-hair-hover);
+  color: var(--ov-text);
   transform: scale(1.05);
 }
 .sx:active {
   transform: scale(0.95);
 }
+.sx:focus-visible {
+  outline: 2px solid var(--ov-viz);
+  outline-offset: 1px;
+}
 
-/* working state (transcribing / polishing) — spinner + label */
-.sspinner {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid var(--s-hair);
-  border-top-color: var(--s-accent);
-  animation: sspin 0.7s linear infinite;
-  flex: none;
-}
-@keyframes sspin {
-  to {
-    transform: rotate(1turn);
-  }
-}
+/* Working label: a light sweep across the text instead of a spinner. */
 .swork-label {
   font-size: 12px;
-  color: var(--s-muted);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: var(--ov-muted);
   white-space: nowrap;
-  padding: 0 8px; /* breathing room from the spinner / cancel when content-sized */
-  /* Safety net: ellipsize rather than clip if a label exceeds the max pill width. */
+  padding: 0 8px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+[data-motion="full"] .swork-label {
+  background: linear-gradient(
+      90deg,
+      var(--ov-muted) 0 35%,
+      var(--ov-text) 50%,
+      var(--ov-muted) 65%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: swork-shimmer 1.6s linear infinite;
+}
+@keyframes swork-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
 
-/* Reduced motion keeps the widget's state legible through color, labels, and
-   geometry while removing every continuous/decorative loop. Brief finite
-   morphs remain so a state change is still easy to follow. */
-:root[data-widget-animation="reduced"] .scard,
-:root[data-widget-animation="reduced"] .sdot,
-:root[data-widget-animation="reduced"] .swave i,
-:root[data-widget-animation="reduced"] .sspinner,
-:root[data-widget-animation="reduced"] .scaret {
+/* ============================================================
+   Live transcript
+   ============================================================ */
+.stext {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 440ms var(--ov-ease-morph),
+    opacity 260ms ease;
+}
+.scard.open .stext {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.stext-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+.stext-cap {
+  box-sizing: border-box;
+  /* 3 lines + vertical padding; JS sets `height` up to this. */
+  max-height: calc(var(--ov-cap-max-h) + 18px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 4px;
+  transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: none;
+}
+.ov-stage.top .stext-cap,
+.ov-embedded.top .stext-cap {
+  padding: 4px 16px 14px;
+}
+.stext-cap::-webkit-scrollbar {
+  display: none;
+}
+/* Once text overflows, older lines dissolve under the top edge (both
+   placements). Gated so a short resting line is never dimmed. */
+.stext-cap.overflowing {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+}
+.stext-cap p {
+  margin: 0;
+  font-family: var(--ov-font);
+  font-size: var(--ov-font-size);
+  font-weight: 450;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ov-text);
+}
+
+/* Words: tentative text is dimmer and crystallizes in place (same element,
+   colour transition only) when the engine commits it. */
+.tk {
+  color: var(--ov-text);
+  transition: color 420ms ease;
+}
+.tk.tentative {
+  color: var(--ov-text-t);
+}
+.tk.reveal,
+.tk.revise {
+  display: inline-block;
+}
+.tk.reveal {
+  animation: tk-in var(--reveal-dur, 340ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tk.revise {
+  animation: tk-revise 200ms ease-out both;
+}
+@keyframes tk-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--reveal-blur, 5px));
+    transform: translateY(var(--reveal-rise, 0.22em));
+  }
+}
+@keyframes tk-revise {
+  from {
+    opacity: 0.3;
+    filter: blur(2px);
+  }
+}
+@keyframes tk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Leading-edge caret: breathes rather than hard-blinks. */
+.scaret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-inline-start: 2px;
+  vertical-align: -0.17em;
+  border-radius: 1px;
+  background: var(--ov-viz);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--ov-viz) 40%, transparent);
+  animation: scaret-breathe 1.2s ease-in-out infinite;
+}
+@keyframes scaret-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ============================================================
+   Visualizers — usable standalone (settings picker), so not scoped to the
+   stage. Animated frames only exist under Full motion (Visualizer.tsx shows
+   the static rest frame otherwise).
+   ============================================================ */
+.viz {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--ov-viz);
+}
+.viz[data-phase="arming"] {
+  color: var(--ov-muted);
+}
+
+/* Bars */
+.viz-bars {
+  gap: 2.5px;
+  height: 20px;
+}
+.viz-bars.viz-compact {
+  gap: 2px;
+  height: 12px;
+}
+.viz-bars i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 1.5px;
+  background: currentColor;
+  flex: none;
+}
+.viz-bars[data-frame="rest"] i {
+  opacity: 0.55;
+}
+.viz-bars[data-frame="arming"] i {
+  opacity: 0.3;
+  animation: viz-bars-arm 1.1s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 90ms);
+}
+.viz-bars[data-frame="working"] i {
+  opacity: 0.35;
+  animation: viz-bars-work 1.2s ease-in-out infinite;
+  animation-delay: calc(240ms + var(--i) * 110ms);
+}
+@keyframes viz-bars-arm {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@keyframes viz-bars-work {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* Dots */
+.viz-dots {
+  gap: 5px;
+  height: 20px;
+}
+.viz-dots.viz-compact {
+  gap: 3.5px;
+  height: 12px;
+}
+.viz-dots i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  flex: none;
+}
+.viz-dots.viz-compact i {
+  width: 4px;
+  height: 4px;
+}
+.viz-dots[data-frame="rest"] i {
+  opacity: 0.55;
+}
+.viz-dots[data-frame="arming"] i {
+  animation: viz-dots-arm 1.1s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 140ms);
+}
+.viz-dots[data-frame="working"] i {
+  animation: viz-dots-work 1.1s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 140ms);
+}
+@keyframes viz-dots-arm {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.25;
+  }
+  30% {
+    transform: translateY(-2px);
+    opacity: 0.55;
+  }
+}
+@keyframes viz-dots-work {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+/* Orb */
+.viz-orb {
+  width: 22px;
+  height: 22px;
+}
+.viz-orb.viz-compact {
+  width: 16px;
+  height: 16px;
+}
+.orb-core,
+.orb-ring {
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+}
+.orb-core {
+  background: radial-gradient(
+    circle at 35% 30%,
+    oklch(1 0 0 / 0.9),
+    currentColor 45%,
+    color-mix(in oklch, currentColor, black 35%)
+  );
+  box-shadow: 0 0 var(--orb-glow, 6px)
+    color-mix(in oklch, currentColor 40%, transparent);
+}
+.orb-ring {
+  border: 1px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+.viz-orb[data-frame="rest"] .orb-core {
+  inset: 6.5px; /* 9px */
+  opacity: 0.6;
+  box-shadow: none;
+}
+.viz-orb.viz-compact[data-frame="rest"] .orb-core {
+  inset: 3.5px;
+}
+.viz-orb[data-frame="arming"] .orb-core {
+  inset: 5px;
+  background: currentColor;
+  box-shadow: none;
+  opacity: 0.4;
+  animation: viz-orb-breathe 2.4s ease-in-out infinite;
+}
+.viz-orb[data-frame="working"] .orb-core {
+  inset: 0;
+  background: conic-gradient(from 0deg, transparent 0 20%, currentColor);
+  box-shadow: none;
+  -webkit-mask: radial-gradient(circle closest-side, transparent 64%, #000 68%);
+  mask: radial-gradient(circle closest-side, transparent 64%, #000 68%);
+  animation: viz-orb-spin 1s linear infinite;
+}
+.viz-orb:not(.viz-compact)[data-frame="working"] .orb-core {
+  inset: 3px; /* 16px arc */
+}
+@keyframes viz-orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.5;
+  }
+}
+@keyframes viz-orb-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Wave (canvas reads its computed `color`) */
+.viz-wave-canvas {
+  display: block;
+}
+
+/* ============================================================
+   Motion levels. `data-motion` is the widget-animation setting, already
+   downgraded to "reduced" when the OS prefers reduced motion.
+   ============================================================ */
+[data-motion="reduced"] .scard {
+  animation: scard-fade 140ms ease-out both;
+}
+[data-motion="reduced"] .scard,
+[data-motion="reduced"] .stext,
+[data-motion="reduced"] .stext-cap,
+[data-motion="reduced"] .tk {
+  transition-duration: 140ms;
+}
+[data-motion="reduced"] .sdot,
+[data-motion="reduced"] .scaret,
+[data-motion="reduced"] .stimer {
   animation: none;
 }
-
-:root[data-widget-animation="reduced"] .scard,
-:root[data-widget-animation="reduced"] .stext,
-:root[data-widget-animation="reduced"] .ov-fade {
-  transition-duration: 120ms;
+[data-motion="reduced"] .tk.reveal,
+[data-motion="reduced"] .tk.revise {
+  display: inline;
+  animation: tk-fade 140ms ease-out both;
 }
-
-:root[data-widget-animation="reduced"] .swave i {
-  height: 6px !important;
-  transition: none;
-}
-
-:root[data-widget-animation="reduced"] .sx:hover,
-:root[data-widget-animation="reduced"] .sx:active {
+[data-motion="reduced"] .sx:hover,
+[data-motion="reduced"] .sx:active {
   transform: none;
 }
 
-/* Off makes every visual update immediate. Color, text, the static working
-   ring, and the recording dot still communicate the current state. */
-:root[data-widget-animation="off"] .ov-fade,
-:root[data-widget-animation="off"] .scard,
-:root[data-widget-animation="off"] .stext,
-:root[data-widget-animation="off"] .sdot,
-:root[data-widget-animation="off"] .swave i,
-:root[data-widget-animation="off"] .sspinner,
-:root[data-widget-animation="off"] .scaret,
-:root[data-widget-animation="off"] .sx {
+[data-motion="off"] .scard,
+[data-motion="off"] .stext,
+[data-motion="off"] .stext-cap,
+[data-motion="off"] .tk,
+[data-motion="off"] .sdot,
+[data-motion="off"] .scaret,
+[data-motion="off"] .stimer,
+[data-motion="off"] .sx {
   animation: none;
   transition: none;
 }
-
-:root[data-widget-animation="off"] .swave i {
-  height: 6px !important;
+[data-motion="off"] .tk.reveal,
+[data-motion="off"] .tk.revise {
+  display: inline;
 }
-
-:root[data-widget-animation="off"] .sx:hover,
-:root[data-widget-animation="off"] .sx:active {
+[data-motion="off"] .sx:hover,
+[data-motion="off"] .sx:active {
   transform: none;
 }
 
-/* Respect the operating-system accessibility preference even when the saved
-   widget choice is Full. The in-app Reduced/Off selectors above remain the
-   explicit controls for users who do not use a system-wide preference. */
+/* Belt and braces for the instant before JS reads the OS preference. */
 @media (prefers-reduced-motion: reduce) {
-  .scard,
+  .scard {
+    animation-duration: 140ms;
+  }
   .sdot,
-  .swave i,
-  .sspinner,
-  .scaret {
+  .scaret,
+  .swork-label,
+  .viz i,
+  .viz .orb-core {
     animation: none;
   }
-
-  .scard,
-  .stext,
-  .ov-fade {
-    transition-duration: 120ms;
-  }
-
-  .swave i {
-    height: 6px !important;
-    transition: none;
-  }
-
-  .sx:hover,
-  .sx:active {
-    transform: none;
+  .tk.reveal,
+  .tk.revise {
+    display: inline;
+    animation: tk-fade 140ms ease-out both;
   }
 }

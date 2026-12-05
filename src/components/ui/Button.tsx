@@ -17,40 +17,53 @@ export const Button: React.FC<ButtonProps> = ({
   className = "",
   variant = "primary",
   size = "md",
+  style,
   ...props
 }) => {
   const baseClasses =
-    "font-medium rounded-lg border focus:outline-none transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
+    "inline-flex items-center justify-center font-medium rounded-[var(--radius-control)] border focus:outline-none transition-[background-color,border-color,color,filter,transform,box-shadow] duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:translate-y-[0.5px] active:scale-[0.985]";
 
   const variantClasses = {
     primary:
-      "text-on-accent bg-background-ui border-background-ui hover:bg-background-ui/88 hover:border-background-ui/88 focus:ring-1 focus:ring-background-ui",
+      "text-on-accent bg-background-ui border-transparent hover:brightness-[1.06] focus-visible:ring-2 focus-visible:ring-logo-primary/50",
     "primary-soft":
-      "text-text bg-logo-primary/20 border-transparent hover:bg-logo-primary/30 focus:ring-1 focus:ring-logo-primary",
+      "text-logo-primary bg-logo-primary/14 border-logo-primary/20 hover:bg-logo-primary/22 focus-visible:ring-2 focus-visible:ring-logo-primary/40",
     secondary:
-      "bg-control border-transparent hover:bg-logo-primary/10 hover:border-logo-primary/30 focus:outline-none",
-    // Secondary's neutral resting look, but hover/focus use the semantic
-    // --color-warning token (theme.css) instead of the pink accent — for
-    // buttons sitting on warning surfaces like SecureInputWarning
+      "text-text bg-control border-hairline hover:bg-[color-mix(in_oklch,var(--color-control),var(--color-text)_5%)] hover:border-border",
     warning:
-      "text-text bg-mid-gray/10 border-mid-gray/20 hover:bg-warning/15 hover:border-warning focus:ring-1 focus:ring-warning",
+      "text-text bg-warning/12 border-warning/25 hover:bg-warning/20 hover:border-warning/45 focus-visible:ring-2 focus-visible:ring-warning/40",
     danger:
-      "text-white bg-red-600 border-mid-gray/20 hover:bg-red-700 hover:border-red-700 focus:ring-1 focus:ring-red-500",
+      "text-white bg-error border-transparent hover:brightness-[1.06] focus-visible:ring-2 focus-visible:ring-error/50",
     "danger-ghost":
-      "text-red-400 border-transparent hover:text-red-300 hover:bg-red-500/10 focus:bg-red-500/20",
+      "text-error border-transparent hover:bg-error/12 focus-visible:bg-error/16",
     ghost:
-      "text-current border-transparent hover:bg-logo-primary/10 focus:bg-logo-primary/15",
+      "text-current border-transparent hover:bg-text/[0.06] focus-visible:bg-text/[0.09]",
   };
 
   const sizeClasses = {
-    sm: "px-2 py-1 text-xs",
-    md: "px-4 py-[5px] text-sm",
-    lg: "px-4 py-2 text-base",
+    sm: "h-[26px] px-2.5 text-xs",
+    md: "h-8 px-3.5 text-[13px]",
+    lg: "h-[38px] px-4 text-sm",
   };
+
+  const variantStyle: React.CSSProperties =
+    variant === "primary"
+      ? {
+          backgroundImage:
+            "linear-gradient(180deg, oklch(1 0 0 / 0.14), transparent 60%)",
+          boxShadow:
+            "inset 0 1px 0 oklch(1 0 0 / 0.22), 0 1px 2px oklch(0 0 0 / 0.3)",
+        }
+      : variant === "secondary"
+        ? {
+            boxShadow: "var(--control-bevel)",
+          }
+        : {};
 
   return (
     <button
       className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      style={{ ...variantStyle, ...style }}
       {...props}
     >
       {children}

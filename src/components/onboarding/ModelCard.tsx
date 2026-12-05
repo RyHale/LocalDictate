@@ -179,22 +179,22 @@ const ModelCard: React.FC<ModelCardProps> = ({
     !["downloading", "verifying", "extracting"].includes(status);
 
   const baseClasses =
-    "flex flex-col rounded-xl bg-background-raised px-4 py-3.5 gap-2.5 text-left transition-colors duration-150";
+    "flex flex-col rounded-[var(--radius-group)] bg-background-raised px-4 py-3.5 gap-2.5 text-left transition-[border-color,background-color,box-shadow,transform] duration-150";
 
   const getVariantClasses = () => {
     if (status === "active") {
-      return "border border-logo-primary/40 bg-logo-primary/8 ring-1 ring-logo-primary/10";
+      return "border border-transparent bg-logo-primary/[0.06]";
     }
     if (isFeatured) {
-      return "border border-logo-primary/20 bg-logo-primary/5";
+      return "border border-logo-primary/25 bg-logo-primary/[0.04]";
     }
-    return "border border-transparent";
+    return "border border-hairline";
   };
 
   const getInteractiveClasses = () => {
     if (!isClickable) return "";
     if (disabled) return "opacity-50 cursor-not-allowed";
-    return "cursor-pointer hover:border-logo-primary/25 hover:bg-logo-primary/5 active:bg-logo-primary/8 group";
+    return "cursor-pointer hover:-translate-y-[1px] hover:border-border hover:bg-[color-mix(in_oklch,var(--color-background-raised),var(--color-logo-primary)_4%)] group";
   };
 
   const handleClick = () => {
@@ -255,6 +255,14 @@ const ModelCard: React.FC<ModelCardProps> = ({
       }}
       role={isClickable ? "button" : undefined}
       tabIndex={isClickable ? 0 : undefined}
+      style={{
+        boxShadow:
+          status === "active"
+            ? "0 0 0 2px var(--color-logo-primary), 0 0 0 5px color-mix(in oklch, var(--color-logo-primary) 16%, transparent), inset 0 1px 0 var(--color-rim)"
+            : "inset 0 1px 0 var(--color-rim), var(--shadow-card)",
+        backdropFilter: "var(--surface-filter)",
+        WebkitBackdropFilter: "var(--surface-filter)",
+      }}
       className={[
         baseClasses,
         getVariantClasses(),
@@ -329,7 +337,7 @@ const ModelCard: React.FC<ModelCardProps> = ({
         )}
       </div>
 
-      <div className="border-t border-mid-gray/20 pt-2">
+      <div className="border-t border-hairline pt-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span className="shrink-0 font-medium text-text/45">
             {t("modelSelector.sourceDetails.label")}
